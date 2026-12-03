@@ -1,0 +1,19 @@
+const int G = 5;
+int g_uninit;
+
+int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+    int a;
+    int b = 3;
+    float f = 1.5;
+    float r = f * 2.0 + b;
+    a = (add(b, G) + (-3)) * 2;
+    if ((a >= 10 && !0) || (r > 3.5 && a != b)) {
+        return a;
+    } else {
+        return 0;
+    }
+}

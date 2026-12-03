@@ -113,6 +113,19 @@ int main() {
     assert(condIr.irText.find("xor i1") != std::string::npos);
     assert(condIr.irText.find("icmp eq i32 3.14") == std::string::npos);
 
+    auto floatParsed = parser.parse(lex2.tokenize(
+        "int main() { int b = 3; float f = 1.5; float r = f * 2.0 + b; if (r > 0.0) return 1; return 0; }"
+    ).parserTokens);
+    assert(floatParsed.success);
+    auto floatIr = irGen.generate(floatParsed.root.get());
+    assert(floatIr.success);
+    assert(floatIr.irText.find("fmul float") != std::string::npos);
+    assert(floatIr.irText.find(", 2.0") != std::string::npos);
+    assert(floatIr.irText.find("sitofp i32") != std::string::npos);
+    assert(floatIr.irText.find("fadd float") != std::string::npos);
+    assert(floatIr.irText.find("fcmp ogt float") != std::string::npos);
+    assert(floatIr.irText.find(", 0.0") != std::string::npos);
+
     std::cout << "[PASS] All C++ interface contracts verified!\n";
     return 0;
 }

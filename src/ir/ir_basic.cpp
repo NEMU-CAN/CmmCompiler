@@ -181,7 +181,7 @@ void IRVisitor::visitVarDef(const ASTNode* ctx) {
     const std::string name = ctx->children[0]->getText();
     std::string type = declarationType_;
     if (scopes_.size() == 1) {
-        const std::string value = ctx->hasChild("initVal") ? evaluateConstant(ctx->findChild("initVal")) : "0";
+        const std::string value = ctx->hasChild("initVal") ? evaluateConstant(ctx->findChild("initVal")) : (type == "float" ? "0.0" : "0");
         Symbol symbol{type, "@" + name, "", false, true};
         if (declareSymbol(ctx, name, symbol)) ir_ += "@" + name + " = global " + llvmType(type) + " " + value + "\n";
         return;
@@ -367,11 +367,17 @@ void IRVisitor::visitNumber(const ASTNode* ctx) {
     if (!ctx || ctx->children.empty()) return;
     const ASTNode* n = ctx->children[0].get();
     if (n->type == "floatConst") {
-        // LLVM 要求浮点常量精确可表示，用 %.17g 打印 float 的精确值（如 3.1400001049041748e+00）
+        // LLVM 要求浮点常量精确可表示且必须带小数点或指数（如 2.0 不可省略为 2）
         const float value = std::strtof(n->getText().c_str(), nullptr);
         char buffer[64];
         std::snprintf(buffer, sizeof buffer, "%.17g", static_cast<double>(value));
-        lastValue_ = buffer;
+        std::string text = buffer;
+        if (text.find('.') == std::string::npos &&
+            text.find('e') == std::string::npos &&
+            text.find('E') == std::string::npos) {
+            text += ".0";
+        }
+        lastValue_ = std::move(text);
         lastType_ = "float";
         return;
     }

@@ -2,6 +2,13 @@
 
 C-- 语言编译器前端（手写自动机词法分析 → SLR 语法分析 → AST → LLVM IR 生成）。
 
+## 最终提交文档与报告
+
+- **开发报告（全组合稿）**：[docs/DEVELOPMENT_REPORT.md](./docs/DEVELOPMENT_REPORT.md)（含词法算法、SLR 语法算法、AST 存储遍历伪代码、中端 IR 设计思想与编译运行步骤）
+- **完整 SLR(1) 分析表**：[docs/slr_table.txt](./docs/slr_table.txt)（80 条产生式、38 个非终结符 FIRST/FOLLOW、132 个 LR(0) 项目集、981 条 ACTION、236 条 GOTO）
+- **测试报告**：[docs/TEST_REPORT.md](./docs/TEST_REPORT.md)（词法/语法规定格式输出与 11 项语言特性端到端 LLVM IR 验证）
+- **各成员原始分报告**：[MEMBER1_REPORT.md](./MEMBER1_REPORT.md) / [src/parser/README.md](./src/parser/README.md) / [MEMBER3_REPORT.md](./MEMBER3_REPORT.md) / [MEMBER4_REPORT.md](./MEMBER4_REPORT.md)
+
 ## 快速开始
 
 - **团队分工与接口契约**：请务必先阅读 [INTERFACE.md](./INTERFACE.md)
