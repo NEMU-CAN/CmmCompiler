@@ -299,8 +299,8 @@ public:
   CastInst *create_cast(Instruction::OpID op, Value *val, Type *ty) {
     return CastInst::create(op, val, ty, BB_);
   }
-  BinaryInst *create_float(Instruction::OpID op, Value *lhs, Value *rhs) {
-    return BinaryInst::create_float(op, lhs, rhs, BB_);
+  BinaryInst *create_binary(Instruction::OpID op, Value *lhs, Value *rhs) {
+    return BinaryInst::create(op, lhs, rhs, BB_);
   }
 };
 

@@ -10,8 +10,6 @@
 #include <cstring>
 #include <iomanip>
 #include <sstream>
-#include <iostream>
-#include <sstream>
 /*!
  *@brief 常量整数类32位创建函数
  *@param val 常量值
@@ -130,7 +128,7 @@ std::string ConstantArray::print() {
  *@return 自身类对象
  *constant int zero
  */
-ConstantZero *ConstantZero::get(Type *ty, Module *m) {
+ConstantZero *ConstantZero::get(Type *ty, Module *) {
   return new ConstantZero(ty);
 }
 /*!

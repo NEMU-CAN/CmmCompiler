@@ -134,12 +134,11 @@ int main(int argc, char* argv[]) {
     }
 
     cmm::IRGenerator irGen;
-    std::vector<std::string> irErrors;
-    if (!irGen.emitToStream(parseRes.root.get(), *out, &irErrors)) {
-        for (const auto& err : irErrors) {
-            std::cerr << "[Semantic/IR Error] " << err << "\n";
-        }
+    auto ir = irGen.generate(*parseRes.root);
+    if (!ir.success) {
+        std::cerr << "[Semantic/IR Error] " << ir.error << "\n";
         return 1;
     }
+    *out << ir.irText;
     return 0;
 }

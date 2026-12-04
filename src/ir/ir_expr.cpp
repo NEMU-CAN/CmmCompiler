@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <limits>
+#include <map>
 
 namespace cmm::ir {
 
@@ -45,8 +46,12 @@ Constant* IRVisitor::fold(const ASTNode& op, Constant* left, Constant* right) {
     if (left->get_type() == f32_) {
         float a = static_cast<ConstantFloat*>(left)->get_value();
         float b = static_cast<ConstantFloat*>(right)->get_value();
-        float result = sign == '+' ? a+b : sign == '-' ? a-b : sign == '*' ? a*b : a/b;
-        return ConstantFloat::get(result, &module_);
+        switch (sign) {
+            case '+': return ConstantFloat::get(a + b, &module_);
+            case '-': return ConstantFloat::get(a - b, &module_);
+            case '*': return ConstantFloat::get(a * b, &module_);
+            default:  return ConstantFloat::get(a / b, &module_);
+        }
     }
     long long a = static_cast<ConstantInt*>(left)->get_value();
     long long b = static_cast<ConstantInt*>(right)->get_value();
@@ -73,16 +78,20 @@ Value* IRVisitor::binary(const ASTNode& op, Value* left, Value* right, bool cons
     if (sign == "%" && floating) error(op, "'%' requires integer operands");
     if (constant) return fold(op, static_cast<Constant*>(left), static_cast<Constant*>(right));
 
-    if (sign == "+") return floating ? builder_.create_float(Instruction::fadd, left, right) : builder_.create_iadd(left, right);
-    if (sign == "-") return floating ? builder_.create_float(Instruction::fsub, left, right) : builder_.create_isub(left, right);
-    if (sign == "*") return floating ? builder_.create_float(Instruction::fmul, left, right) : builder_.create_imul(left, right);
-    if (sign == "/") return floating ? builder_.create_float(Instruction::fdiv, left, right) : builder_.create_isdiv(left, right);
-    if (sign == "%") return builder_.create_irem(left, right);
-    static const std::map<std::string, CmpInst::CmpOp> comparisons = {
-        {"==", CmpInst::EQ}, {"!=", CmpInst::NE}, {"<", CmpInst::LT},
-        {"<=", CmpInst::LE}, {">", CmpInst::GT}, {">=", CmpInst::GE}
-    };
-    return CmpInst::create_cmp(comparisons.at(sign), left, right, builder_.get_insert_block(), &module_);
+    Instruction::OpID code;
+    if (sign == "+") code = floating ? Instruction::fadd : Instruction::add;
+    else if (sign == "-") code = floating ? Instruction::fsub : Instruction::sub;
+    else if (sign == "*") code = floating ? Instruction::fmul : Instruction::mul;
+    else if (sign == "/") code = floating ? Instruction::fdiv : Instruction::sdiv;
+    else if (sign == "%") code = Instruction::mod;
+    else {
+        static const std::map<std::string, CmpInst::CmpOp> comparisons = {
+            {"==", CmpInst::EQ}, {"!=", CmpInst::NE}, {"<", CmpInst::LT},
+            {"<=", CmpInst::LE}, {">", CmpInst::GT}, {">=", CmpInst::GE}
+        };
+        return CmpInst::create_cmp(comparisons.at(sign), left, right, builder_.get_insert_block(), &module_);
+    }
+    return builder_.create_binary(code, left, right);
 }
 
 Value* IRVisitor::visitExpr(const ASTNode& node, bool constant) {
@@ -116,8 +125,9 @@ Value* IRVisitor::visitExpr(const ASTNode& node, bool constant) {
         if (first.getText() == "!") return convert(truth(v, first, true), i32_, first);
         if (v->get_type() != f32_) v = convert(v, i32_, first);
         if (first.getText() == "+") return v;
-        Constant* z = v->get_type() == f32_ ? static_cast<Constant*>(ConstantFloat::get(-0.0f, &module_)) : zero(i32_);
-        return binary(first, z, v, constant);
+        // -0.0 - x 在 x 为 +0.0 时也保留一元负号。
+        if (v->get_type() == f32_) return binary(first, ConstantFloat::get(-0.0f, &module_), v, constant);
+        return binary(first, zero(i32_), v, constant);
     }
     auto* left = visitExpr(first, constant);
     auto* right = visitExpr(node.child(2), constant);

@@ -221,7 +221,7 @@ public:
   static BinaryInst *create_mod(Value *v1, Value *v2, BasicBlock *bb,
                                 Module *m);
 
-  static BinaryInst *create_float(OpID op, Value *a, Value *b, BasicBlock *bb) {
+  static BinaryInst *create(OpID op, Value *a, Value *b, BasicBlock *bb) {
     return new BinaryInst(a->get_type(), op, a, b, bb);
   }
 
