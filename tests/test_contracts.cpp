@@ -78,7 +78,7 @@ int main() {
     assert(trace.str().find("\tProgram#EOF\taccept\n") != std::string::npos);
 
     auto nested = parser.parse(lex2.tokenize(
-        "int main(int x, float y) { if (!(x < y)) if (x) return f(x, y); else return (x); }"
+        "int main(int x, float y) { if (x >= y) if (x) return f(x, y); else return (x); }"
     ).parserTokens);
     assert(nested.success);
     const auto* nestedFn = nested.root->findChild("compUnit")->findChild("funcDef");
@@ -95,16 +95,17 @@ int main() {
     assert(empty.success && empty.root->findChild("compUnit")->children.empty());
     auto bad = parser.parse(lex2.tokenize("int main() {\n  return (1 < 2);\n}").parserTokens);
     assert(!bad.success && !bad.root && bad.errors.front().find("2:13:") == 0);
+    assert(!parser.parse(lex2.tokenize("int main(){if ((1 < 2)) return 1;}").parserTokens).success);
     auto badType = parser.parse(lex2.tokenize("float f() {}").parserTokens);
     assert(!badType.success && badType.errors.front().find("'int' or 'void'") != std::string::npos);
 
-    // 4. Test the IRGenerator null guard and end-to-end parenthesized cond + unary '!'.
+    // 4. IR result and unary '!'.
     cmm::IRGenerator irGen;
     auto nullRes = irGen.generate(nullptr);
     assert(!nullRes.success && !nullRes.errors.empty());
 
     auto condParsed = parser.parse(lex2.tokenize(
-        "int main() { int a = !0; int b = 3; float pi = 3.14; if (!(a != b) && !a) { return 1; } return 0; }"
+        "int main() { int a = !0; int b = 3; float pi = 3.14; if (a != b && !a) { return 1; } return 0; }"
     ).parserTokens);
     assert(condParsed.success);
     auto condIr = irGen.generate(condParsed.root.get());

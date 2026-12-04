@@ -52,8 +52,7 @@ std::vector<Production> makeGrammar() {
         {"exp", {"addExp"}},
         {"cond", {"lOrExp"}},
         {"lVal", {"Ident"}},
-        // 括号中的算术式和条件共用一条规则，避免在 ')' 上争用归约。
-        {"primaryExp", {"(", "lOrExp", ")"}},
+        {"primaryExp", {"(", "exp", ")"}},
         {"primaryExp", {"lVal"}},
         {"primaryExp", {"number"}},
         {"number", {"IntConst"}},

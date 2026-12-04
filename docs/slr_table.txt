@@ -43,7 +43,7 @@
 41	exp -> addExp
 42	cond -> lOrExp
 43	lVal -> Ident
-44	primaryExp -> ( lOrExp )
+44	primaryExp -> ( exp )
 45	primaryExp -> lVal
 46	primaryExp -> number
 47	number -> IntConst
@@ -270,7 +270,7 @@ I19:
   initVal -> . exp
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -318,9 +318,10 @@ I27:
 I28:
   unaryOp -> ! .
 I29:
+  exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> ( . lOrExp )
+  primaryExp -> . ( exp )
+  primaryExp -> ( . exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -338,18 +339,6 @@ I29:
   addExp -> . mulExp
   addExp -> . addExp + mulExp
   addExp -> . addExp - mulExp
-  relExp -> . addExp
-  relExp -> . relExp < addExp
-  relExp -> . relExp > addExp
-  relExp -> . relExp <= addExp
-  relExp -> . relExp >= addExp
-  eqExp -> . relExp
-  eqExp -> . eqExp == relExp
-  eqExp -> . eqExp != relExp
-  lAndExp -> . eqExp
-  lAndExp -> . lAndExp && eqExp
-  lOrExp -> . lAndExp
-  lOrExp -> . lOrExp || lAndExp
 I30:
   unaryOp -> + .
 I31:
@@ -384,7 +373,7 @@ I42:
   mulExp -> unaryExp .
 I43:
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -406,7 +395,7 @@ I46:
   constDef -> Ident = . constInitVal
   constInitVal -> . constExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -441,29 +430,11 @@ I51:
   funcDef -> bType Ident ( optFParams ) . block
   block -> . { blockItems }
 I52:
-  addExp -> addExp . + mulExp
-  addExp -> addExp . - mulExp
-  relExp -> addExp .
+  primaryExp -> ( exp . )
 I53:
-  eqExp -> eqExp . == relExp
-  eqExp -> eqExp . != relExp
-  lAndExp -> eqExp .
-I54:
-  lAndExp -> lAndExp . && eqExp
-  lOrExp -> lAndExp .
-I55:
-  primaryExp -> ( lOrExp . )
-  lOrExp -> lOrExp . || lAndExp
-I56:
-  relExp -> relExp . < addExp
-  relExp -> relExp . > addExp
-  relExp -> relExp . <= addExp
-  relExp -> relExp . >= addExp
-  eqExp -> relExp .
-I57:
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -487,9 +458,9 @@ I57:
   addExp -> . mulExp
   addExp -> . addExp + mulExp
   addExp -> . addExp - mulExp
-I58:
+I54:
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -505,9 +476,9 @@ I58:
   mulExp -> . mulExp / unaryExp
   mulExp -> . mulExp % unaryExp
   addExp -> addExp + . mulExp
-I59:
+I55:
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -523,9 +494,9 @@ I59:
   mulExp -> . mulExp / unaryExp
   mulExp -> . mulExp % unaryExp
   addExp -> addExp - . mulExp
-I60:
+I56:
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -537,9 +508,9 @@ I60:
   unaryOp -> . -
   unaryOp -> . !
   mulExp -> mulExp % . unaryExp
-I61:
+I57:
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -551,9 +522,9 @@ I61:
   unaryOp -> . -
   unaryOp -> . !
   mulExp -> mulExp * . unaryExp
-I62:
+I58:
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -565,265 +536,69 @@ I62:
   unaryOp -> . -
   unaryOp -> . !
   mulExp -> mulExp / . unaryExp
-I63:
+I59:
   unaryExp -> unaryOp unaryExp .
-I64:
+I60:
   varDef -> Ident .
   varDef -> Ident . = initVal
-I65:
+I61:
   varDefList -> varDefList , varDef .
-I66:
+I62:
   addExp -> addExp . + mulExp
   addExp -> addExp . - mulExp
   constExp -> addExp .
-I67:
+I63:
   constInitVal -> constExp .
-I68:
+I64:
   constDef -> Ident = constInitVal .
-I69:
+I65:
   constDefList -> constDefList , . constDef
   constDef -> . Ident = constInitVal
-I70:
+I66:
   constDecl -> const bType constDef constDefList ; .
-I71:
+I67:
   funcDef -> void Ident ( optFParams ) . block
   block -> . { blockItems }
-I72:
+I68:
   funcFParams -> funcFParams , funcFParam .
-I73:
+I69:
   funcDef -> bType Ident ( optFParams ) block .
-I74:
+I70:
   block -> { . blockItems }
   blockItems -> .
   blockItems -> . blockItems blockItem
-I75:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> . addExp
-  relExp -> . relExp < addExp
-  relExp -> . relExp > addExp
-  relExp -> . relExp <= addExp
-  relExp -> . relExp >= addExp
-  eqExp -> eqExp != . relExp
-I76:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> . addExp
-  relExp -> . relExp < addExp
-  relExp -> . relExp > addExp
-  relExp -> . relExp <= addExp
-  relExp -> . relExp >= addExp
-  eqExp -> eqExp == . relExp
-I77:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> . addExp
-  relExp -> . relExp < addExp
-  relExp -> . relExp > addExp
-  relExp -> . relExp <= addExp
-  relExp -> . relExp >= addExp
-  eqExp -> . relExp
-  eqExp -> . eqExp == relExp
-  eqExp -> . eqExp != relExp
-  lAndExp -> lAndExp && . eqExp
-I78:
-  primaryExp -> ( lOrExp ) .
-I79:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> . addExp
-  relExp -> . relExp < addExp
-  relExp -> . relExp > addExp
-  relExp -> . relExp <= addExp
-  relExp -> . relExp >= addExp
-  eqExp -> . relExp
-  eqExp -> . eqExp == relExp
-  eqExp -> . eqExp != relExp
-  lAndExp -> . eqExp
-  lAndExp -> . lAndExp && eqExp
-  lOrExp -> lOrExp || . lAndExp
-I80:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> relExp < . addExp
-I81:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> relExp <= . addExp
-I82:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> relExp > . addExp
-I83:
-  lVal -> . Ident
-  primaryExp -> . ( lOrExp )
-  primaryExp -> . lVal
-  primaryExp -> . number
-  number -> . IntConst
-  number -> . floatConst
-  unaryExp -> . primaryExp
-  unaryExp -> . Ident ( optRParams )
-  unaryExp -> . unaryOp unaryExp
-  unaryOp -> . +
-  unaryOp -> . -
-  unaryOp -> . !
-  mulExp -> . unaryExp
-  mulExp -> . mulExp * unaryExp
-  mulExp -> . mulExp / unaryExp
-  mulExp -> . mulExp % unaryExp
-  addExp -> . mulExp
-  addExp -> . addExp + mulExp
-  addExp -> . addExp - mulExp
-  relExp -> relExp >= . addExp
-I84:
+I71:
+  primaryExp -> ( exp ) .
+I72:
   funcRParam -> exp .
-I85:
+I73:
   funcRParams -> funcRParam .
-I86:
+I74:
   optRParams -> funcRParams .
   funcRParams -> funcRParams . , funcRParam
-I87:
+I75:
   unaryExp -> Ident ( optRParams . )
-I88:
+I76:
   mulExp -> mulExp . * unaryExp
   mulExp -> mulExp . / unaryExp
   mulExp -> mulExp . % unaryExp
   addExp -> addExp + mulExp .
-I89:
+I77:
   mulExp -> mulExp . * unaryExp
   mulExp -> mulExp . / unaryExp
   mulExp -> mulExp . % unaryExp
   addExp -> addExp - mulExp .
-I90:
+I78:
   mulExp -> mulExp % unaryExp .
-I91:
+I79:
   mulExp -> mulExp * unaryExp .
-I92:
+I80:
   mulExp -> mulExp / unaryExp .
-I93:
+I81:
   constDefList -> constDefList , constDef .
-I94:
+I82:
   funcDef -> void Ident ( optFParams ) block .
-I95:
+I83:
   decl -> . constDecl
   decl -> . varDecl
   constDecl -> . const bType constDef constDefList ;
@@ -845,7 +620,7 @@ I95:
   stmt -> . return exp ;
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -863,45 +638,10 @@ I95:
   addExp -> . mulExp
   addExp -> . addExp + mulExp
   addExp -> . addExp - mulExp
-I96:
-  relExp -> relExp . < addExp
-  relExp -> relExp . > addExp
-  relExp -> relExp . <= addExp
-  relExp -> relExp . >= addExp
-  eqExp -> eqExp != relExp .
-I97:
-  relExp -> relExp . < addExp
-  relExp -> relExp . > addExp
-  relExp -> relExp . <= addExp
-  relExp -> relExp . >= addExp
-  eqExp -> eqExp == relExp .
-I98:
-  eqExp -> eqExp . == relExp
-  eqExp -> eqExp . != relExp
-  lAndExp -> lAndExp && eqExp .
-I99:
-  lAndExp -> lAndExp . && eqExp
-  lOrExp -> lOrExp || lAndExp .
-I100:
-  addExp -> addExp . + mulExp
-  addExp -> addExp . - mulExp
-  relExp -> relExp < addExp .
-I101:
-  addExp -> addExp . + mulExp
-  addExp -> addExp . - mulExp
-  relExp -> relExp <= addExp .
-I102:
-  addExp -> addExp . + mulExp
-  addExp -> addExp . - mulExp
-  relExp -> relExp > addExp .
-I103:
-  addExp -> addExp . + mulExp
-  addExp -> addExp . - mulExp
-  relExp -> relExp >= addExp .
-I104:
+I84:
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -921,34 +661,34 @@ I104:
   addExp -> . mulExp
   addExp -> . addExp + mulExp
   addExp -> . addExp - mulExp
-I105:
+I85:
   unaryExp -> Ident ( optRParams ) .
-I106:
+I86:
   stmt -> ; .
-I107:
+I87:
   varDecl -> bType . varDef varDefList ;
   varDef -> . Ident
   varDef -> . Ident = initVal
-I108:
+I88:
   stmt -> block .
-I109:
+I89:
   blockItems -> blockItems blockItem .
-I110:
+I90:
   blockItem -> decl .
-I111:
+I91:
   stmt -> exp . ;
-I112:
+I92:
   stmt -> if . ( cond ) stmt
   stmt -> if . ( cond ) stmt else stmt
-I113:
+I93:
   stmt -> lVal . = exp ;
   primaryExp -> lVal .
-I114:
+I94:
   stmt -> return . ;
   stmt -> return . exp ;
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -966,20 +706,20 @@ I114:
   addExp -> . mulExp
   addExp -> . addExp + mulExp
   addExp -> . addExp - mulExp
-I115:
+I95:
   blockItem -> stmt .
-I116:
+I96:
   block -> { blockItems } .
-I117:
+I97:
   funcRParams -> funcRParams , funcRParam .
-I118:
+I98:
   stmt -> exp ; .
-I119:
+I99:
   stmt -> if ( . cond ) stmt
   stmt -> if ( . cond ) stmt else stmt
   cond -> . lOrExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -1009,11 +749,11 @@ I119:
   lAndExp -> . lAndExp && eqExp
   lOrExp -> . lAndExp
   lOrExp -> . lOrExp || lAndExp
-I120:
+I100:
   stmt -> lVal = . exp ;
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -1031,21 +771,38 @@ I120:
   addExp -> . mulExp
   addExp -> . addExp + mulExp
   addExp -> . addExp - mulExp
-I121:
+I101:
   stmt -> return ; .
-I122:
+I102:
   stmt -> return exp . ;
-I123:
+I103:
+  addExp -> addExp . + mulExp
+  addExp -> addExp . - mulExp
+  relExp -> addExp .
+I104:
   stmt -> if ( cond . ) stmt
   stmt -> if ( cond . ) stmt else stmt
-I124:
+I105:
+  eqExp -> eqExp . == relExp
+  eqExp -> eqExp . != relExp
+  lAndExp -> eqExp .
+I106:
+  lAndExp -> lAndExp . && eqExp
+  lOrExp -> lAndExp .
+I107:
   cond -> lOrExp .
   lOrExp -> lOrExp . || lAndExp
-I125:
+I108:
+  relExp -> relExp . < addExp
+  relExp -> relExp . > addExp
+  relExp -> relExp . <= addExp
+  relExp -> relExp . >= addExp
+  eqExp -> relExp .
+I109:
   stmt -> lVal = exp . ;
-I126:
+I110:
   stmt -> return exp ; .
-I127:
+I111:
   block -> . { blockItems }
   stmt -> . lVal = exp ;
   stmt -> . ;
@@ -1059,7 +816,7 @@ I127:
   stmt -> . return exp ;
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -1077,11 +834,242 @@ I127:
   addExp -> . mulExp
   addExp -> . addExp + mulExp
   addExp -> . addExp - mulExp
-I128:
+I112:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> . addExp
+  relExp -> . relExp < addExp
+  relExp -> . relExp > addExp
+  relExp -> . relExp <= addExp
+  relExp -> . relExp >= addExp
+  eqExp -> eqExp != . relExp
+I113:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> . addExp
+  relExp -> . relExp < addExp
+  relExp -> . relExp > addExp
+  relExp -> . relExp <= addExp
+  relExp -> . relExp >= addExp
+  eqExp -> eqExp == . relExp
+I114:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> . addExp
+  relExp -> . relExp < addExp
+  relExp -> . relExp > addExp
+  relExp -> . relExp <= addExp
+  relExp -> . relExp >= addExp
+  eqExp -> . relExp
+  eqExp -> . eqExp == relExp
+  eqExp -> . eqExp != relExp
+  lAndExp -> lAndExp && . eqExp
+I115:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> . addExp
+  relExp -> . relExp < addExp
+  relExp -> . relExp > addExp
+  relExp -> . relExp <= addExp
+  relExp -> . relExp >= addExp
+  eqExp -> . relExp
+  eqExp -> . eqExp == relExp
+  eqExp -> . eqExp != relExp
+  lAndExp -> . eqExp
+  lAndExp -> . lAndExp && eqExp
+  lOrExp -> lOrExp || . lAndExp
+I116:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> relExp < . addExp
+I117:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> relExp <= . addExp
+I118:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> relExp > . addExp
+I119:
+  lVal -> . Ident
+  primaryExp -> . ( exp )
+  primaryExp -> . lVal
+  primaryExp -> . number
+  number -> . IntConst
+  number -> . floatConst
+  unaryExp -> . primaryExp
+  unaryExp -> . Ident ( optRParams )
+  unaryExp -> . unaryOp unaryExp
+  unaryOp -> . +
+  unaryOp -> . -
+  unaryOp -> . !
+  mulExp -> . unaryExp
+  mulExp -> . mulExp * unaryExp
+  mulExp -> . mulExp / unaryExp
+  mulExp -> . mulExp % unaryExp
+  addExp -> . mulExp
+  addExp -> . addExp + mulExp
+  addExp -> . addExp - mulExp
+  relExp -> relExp >= . addExp
+I120:
   stmt -> lVal = exp ; .
-I129:
+I121:
   stmt -> if ( cond ) stmt .
   stmt -> if ( cond ) stmt . else stmt
+I122:
+  relExp -> relExp . < addExp
+  relExp -> relExp . > addExp
+  relExp -> relExp . <= addExp
+  relExp -> relExp . >= addExp
+  eqExp -> eqExp != relExp .
+I123:
+  relExp -> relExp . < addExp
+  relExp -> relExp . > addExp
+  relExp -> relExp . <= addExp
+  relExp -> relExp . >= addExp
+  eqExp -> eqExp == relExp .
+I124:
+  eqExp -> eqExp . == relExp
+  eqExp -> eqExp . != relExp
+  lAndExp -> lAndExp && eqExp .
+I125:
+  lAndExp -> lAndExp . && eqExp
+  lOrExp -> lOrExp || lAndExp .
+I126:
+  addExp -> addExp . + mulExp
+  addExp -> addExp . - mulExp
+  relExp -> relExp < addExp .
+I127:
+  addExp -> addExp . + mulExp
+  addExp -> addExp . - mulExp
+  relExp -> relExp <= addExp .
+I128:
+  addExp -> addExp . + mulExp
+  addExp -> addExp . - mulExp
+  relExp -> relExp > addExp .
+I129:
+  addExp -> addExp . + mulExp
+  addExp -> addExp . - mulExp
+  relExp -> relExp >= addExp .
 I130:
   block -> . { blockItems }
   stmt -> . lVal = exp ;
@@ -1095,7 +1083,7 @@ I130:
   stmt -> . return exp ;
   exp -> . addExp
   lVal -> . Ident
-  primaryExp -> . ( lOrExp )
+  primaryExp -> . ( exp )
   primaryExp -> . lVal
   primaryExp -> . number
   number -> . IntConst
@@ -1244,7 +1232,7 @@ state	symbol	action
 32	!=	r43
 32	%	r43
 32	&&	r43
-32	(	s57
+32	(	s53
 32	)	r43
 32	*	r43
 32	+	r43
@@ -1276,9 +1264,9 @@ state	symbol	action
 33	>=	r47
 33	||	r47
 34	)	r41
-34	+	s58
+34	+	s54
 34	,	r41
-34	-	s59
+34	-	s55
 34	;	r41
 35	,	r20
 35	;	r20
@@ -1317,14 +1305,14 @@ state	symbol	action
 38	>=	r45
 38	||	r45
 39	!=	r64
-39	%	s60
+39	%	s56
 39	&&	r64
 39	)	r64
-39	*	s61
+39	*	s57
 39	+	r64
 39	,	r64
 39	-	r64
-39	/	s62
+39	/	s58
 39	;	r64
 39	<	r64
 39	<=	r64
@@ -1387,7 +1375,7 @@ state	symbol	action
 43	Ident	s32
 43	IntConst	s33
 43	floatConst	s36
-44	Ident	s64
+44	Ident	s60
 45	!	r15
 45	(	r15
 45	+	r15
@@ -1412,47 +1400,46 @@ state	symbol	action
 46	Ident	s32
 46	IntConst	s33
 46	floatConst	s36
-47	,	s69
-47	;	s70
-48	)	s71
+47	,	s65
+47	;	s66
+48	)	s67
 49	)	r27
 49	,	r27
 50	float	s9
 50	int	s11
-51	{	s74
-52	!=	r67
-52	&&	r67
-52	)	r67
-52	+	s58
-52	-	s59
-52	<	r67
-52	<=	r67
-52	==	r67
-52	>	r67
-52	>=	r67
-52	||	r67
-53	!=	s75
-53	&&	r75
-53	)	r75
-53	==	s76
-53	||	r75
-54	&&	s77
-54	)	r77
-54	||	r77
-55	)	s78
-55	||	s79
-56	!=	r72
-56	&&	r72
-56	)	r72
-56	<	s80
-56	<=	s81
-56	==	r72
-56	>	s82
-56	>=	s83
-56	||	r72
+51	{	s70
+52	)	s71
+53	!	s28
+53	(	s29
+53	)	r55
+53	+	s30
+53	-	s31
+53	Ident	s32
+53	IntConst	s33
+53	floatConst	s36
+54	!	s28
+54	(	s29
+54	+	s30
+54	-	s31
+54	Ident	s32
+54	IntConst	s33
+54	floatConst	s36
+55	!	s28
+55	(	s29
+55	+	s30
+55	-	s31
+55	Ident	s32
+55	IntConst	s33
+55	floatConst	s36
+56	!	s28
+56	(	s29
+56	+	s30
+56	-	s31
+56	Ident	s32
+56	IntConst	s33
+56	floatConst	s36
 57	!	s28
 57	(	s29
-57	)	r55
 57	+	s30
 57	-	s31
 57	Ident	s32
@@ -1465,519 +1452,504 @@ state	symbol	action
 58	Ident	s32
 58	IntConst	s33
 58	floatConst	s36
-59	!	s28
-59	(	s29
-59	+	s30
-59	-	s31
-59	Ident	s32
-59	IntConst	s33
-59	floatConst	s36
-60	!	s28
-60	(	s29
-60	+	s30
-60	-	s31
-60	Ident	s32
-60	IntConst	s33
-60	floatConst	s36
-61	!	s28
-61	(	s29
-61	+	s30
-61	-	s31
-61	Ident	s32
-61	IntConst	s33
-61	floatConst	s36
-62	!	s28
-62	(	s29
-62	+	s30
-62	-	s31
-62	Ident	s32
-62	IntConst	s33
-62	floatConst	s36
-63	!=	r51
-63	%	r51
-63	&&	r51
-63	)	r51
-63	*	r51
-63	+	r51
-63	,	r51
-63	-	r51
-63	/	r51
-63	;	r51
-63	<	r51
-63	<=	r51
-63	==	r51
-63	>	r51
-63	>=	r51
-63	||	r51
-64	,	r18
-64	;	r18
-64	=	s19
-65	,	r17
-65	;	r17
-66	+	s58
-66	,	r79
-66	-	s59
-66	;	r79
-67	,	r14
-67	;	r14
-68	,	r13
-68	;	r13
-69	Ident	s21
-70	!	r8
-70	(	r8
-70	+	r8
-70	-	r8
-70	;	r8
-70	EOF	r8
-70	Ident	r8
-70	IntConst	r8
-70	const	r8
-70	float	r8
-70	floatConst	r8
-70	if	r8
-70	int	r8
-70	return	r8
-70	void	r8
-70	{	r8
-70	}	r8
-71	{	s74
-72	)	r26
-72	,	r26
-73	EOF	r21
-73	const	r21
-73	float	r21
-73	int	r21
-73	void	r21
-74	!	r29
-74	(	r29
-74	+	r29
-74	-	r29
-74	;	r29
-74	Ident	r29
-74	IntConst	r29
-74	const	r29
-74	float	r29
-74	floatConst	r29
-74	if	r29
-74	int	r29
-74	return	r29
-74	{	r29
-74	}	r29
-75	!	s28
-75	(	s29
-75	+	s30
-75	-	s31
-75	Ident	s32
-75	IntConst	s33
-75	floatConst	s36
-76	!	s28
-76	(	s29
-76	+	s30
-76	-	s31
-76	Ident	s32
-76	IntConst	s33
-76	floatConst	s36
-77	!	s28
-77	(	s29
-77	+	s30
-77	-	s31
-77	Ident	s32
-77	IntConst	s33
-77	floatConst	s36
-78	!=	r44
-78	%	r44
-78	&&	r44
-78	)	r44
-78	*	r44
-78	+	r44
-78	,	r44
-78	-	r44
-78	/	r44
-78	;	r44
-78	<	r44
-78	<=	r44
-78	==	r44
-78	>	r44
-78	>=	r44
-78	||	r44
-79	!	s28
-79	(	s29
-79	+	s30
-79	-	s31
-79	Ident	s32
-79	IntConst	s33
-79	floatConst	s36
-80	!	s28
-80	(	s29
-80	+	s30
-80	-	s31
-80	Ident	s32
-80	IntConst	s33
-80	floatConst	s36
-81	!	s28
-81	(	s29
-81	+	s30
-81	-	s31
-81	Ident	s32
-81	IntConst	s33
-81	floatConst	s36
-82	!	s28
-82	(	s29
-82	+	s30
-82	-	s31
-82	Ident	s32
-82	IntConst	s33
-82	floatConst	s36
+59	!=	r51
+59	%	r51
+59	&&	r51
+59	)	r51
+59	*	r51
+59	+	r51
+59	,	r51
+59	-	r51
+59	/	r51
+59	;	r51
+59	<	r51
+59	<=	r51
+59	==	r51
+59	>	r51
+59	>=	r51
+59	||	r51
+60	,	r18
+60	;	r18
+60	=	s19
+61	,	r17
+61	;	r17
+62	+	s54
+62	,	r79
+62	-	s55
+62	;	r79
+63	,	r14
+63	;	r14
+64	,	r13
+64	;	r13
+65	Ident	s21
+66	!	r8
+66	(	r8
+66	+	r8
+66	-	r8
+66	;	r8
+66	EOF	r8
+66	Ident	r8
+66	IntConst	r8
+66	const	r8
+66	float	r8
+66	floatConst	r8
+66	if	r8
+66	int	r8
+66	return	r8
+66	void	r8
+66	{	r8
+66	}	r8
+67	{	s70
+68	)	r26
+68	,	r26
+69	EOF	r21
+69	const	r21
+69	float	r21
+69	int	r21
+69	void	r21
+70	!	r29
+70	(	r29
+70	+	r29
+70	-	r29
+70	;	r29
+70	Ident	r29
+70	IntConst	r29
+70	const	r29
+70	float	r29
+70	floatConst	r29
+70	if	r29
+70	int	r29
+70	return	r29
+70	{	r29
+70	}	r29
+71	!=	r44
+71	%	r44
+71	&&	r44
+71	)	r44
+71	*	r44
+71	+	r44
+71	,	r44
+71	-	r44
+71	/	r44
+71	;	r44
+71	<	r44
+71	<=	r44
+71	==	r44
+71	>	r44
+71	>=	r44
+71	||	r44
+72	)	r59
+72	,	r59
+73	)	r57
+73	,	r57
+74	)	r56
+74	,	s84
+75	)	s85
+76	!=	r65
+76	%	s56
+76	&&	r65
+76	)	r65
+76	*	s57
+76	+	r65
+76	,	r65
+76	-	r65
+76	/	s58
+76	;	r65
+76	<	r65
+76	<=	r65
+76	==	r65
+76	>	r65
+76	>=	r65
+76	||	r65
+77	!=	r66
+77	%	s56
+77	&&	r66
+77	)	r66
+77	*	s57
+77	+	r66
+77	,	r66
+77	-	r66
+77	/	s58
+77	;	r66
+77	<	r66
+77	<=	r66
+77	==	r66
+77	>	r66
+77	>=	r66
+77	||	r66
+78	!=	r63
+78	%	r63
+78	&&	r63
+78	)	r63
+78	*	r63
+78	+	r63
+78	,	r63
+78	-	r63
+78	/	r63
+78	;	r63
+78	<	r63
+78	<=	r63
+78	==	r63
+78	>	r63
+78	>=	r63
+78	||	r63
+79	!=	r61
+79	%	r61
+79	&&	r61
+79	)	r61
+79	*	r61
+79	+	r61
+79	,	r61
+79	-	r61
+79	/	r61
+79	;	r61
+79	<	r61
+79	<=	r61
+79	==	r61
+79	>	r61
+79	>=	r61
+79	||	r61
+80	!=	r62
+80	%	r62
+80	&&	r62
+80	)	r62
+80	*	r62
+80	+	r62
+80	,	r62
+80	-	r62
+80	/	r62
+80	;	r62
+80	<	r62
+80	<=	r62
+80	==	r62
+80	>	r62
+80	>=	r62
+80	||	r62
+81	,	r10
+81	;	r10
+82	EOF	r22
+82	const	r22
+82	float	r22
+82	int	r22
+82	void	r22
 83	!	s28
 83	(	s29
 83	+	s30
 83	-	s31
+83	;	s86
 83	Ident	s32
 83	IntConst	s33
+83	const	s6
+83	float	s9
 83	floatConst	s36
-84	)	r59
-84	,	r59
-85	)	r57
-85	,	r57
-86	)	r56
-86	,	s104
-87	)	s105
-88	!=	r65
-88	%	s60
-88	&&	r65
-88	)	r65
-88	*	s61
-88	+	r65
-88	,	r65
-88	-	r65
-88	/	s62
-88	;	r65
-88	<	r65
-88	<=	r65
-88	==	r65
-88	>	r65
-88	>=	r65
-88	||	r65
-89	!=	r66
-89	%	s60
-89	&&	r66
-89	)	r66
-89	*	s61
-89	+	r66
-89	,	r66
-89	-	r66
-89	/	s62
-89	;	r66
-89	<	r66
-89	<=	r66
-89	==	r66
-89	>	r66
-89	>=	r66
-89	||	r66
-90	!=	r63
-90	%	r63
-90	&&	r63
-90	)	r63
-90	*	r63
-90	+	r63
-90	,	r63
-90	-	r63
-90	/	r63
-90	;	r63
-90	<	r63
-90	<=	r63
-90	==	r63
-90	>	r63
-90	>=	r63
-90	||	r63
-91	!=	r61
-91	%	r61
-91	&&	r61
-91	)	r61
-91	*	r61
-91	+	r61
-91	,	r61
-91	-	r61
-91	/	r61
-91	;	r61
-91	<	r61
-91	<=	r61
-91	==	r61
-91	>	r61
-91	>=	r61
-91	||	r61
-92	!=	r62
-92	%	r62
-92	&&	r62
-92	)	r62
-92	*	r62
-92	+	r62
-92	,	r62
-92	-	r62
-92	/	r62
-92	;	r62
-92	<	r62
-92	<=	r62
-92	==	r62
-92	>	r62
-92	>=	r62
-92	||	r62
-93	,	r10
-93	;	r10
-94	EOF	r22
-94	const	r22
-94	float	r22
-94	int	r22
-94	void	r22
-95	!	s28
-95	(	s29
-95	+	s30
-95	-	s31
-95	;	s106
-95	Ident	s32
-95	IntConst	s33
-95	const	s6
-95	float	s9
-95	floatConst	s36
-95	if	s112
-95	int	s11
-95	return	s114
-95	{	s74
-95	}	s116
-96	!=	r74
-96	&&	r74
-96	)	r74
-96	<	s80
-96	<=	s81
-96	==	r74
-96	>	s82
-96	>=	s83
-96	||	r74
-97	!=	r73
-97	&&	r73
-97	)	r73
-97	<	s80
-97	<=	s81
-97	==	r73
-97	>	s82
-97	>=	s83
-97	||	r73
-98	!=	s75
-98	&&	r76
-98	)	r76
-98	==	s76
-98	||	r76
-99	&&	s77
-99	)	r78
-99	||	r78
-100	!=	r68
-100	&&	r68
-100	)	r68
-100	+	s58
-100	-	s59
-100	<	r68
-100	<=	r68
-100	==	r68
-100	>	r68
-100	>=	r68
-100	||	r68
-101	!=	r70
-101	&&	r70
-101	)	r70
-101	+	s58
-101	-	s59
-101	<	r70
-101	<=	r70
-101	==	r70
-101	>	r70
-101	>=	r70
-101	||	r70
-102	!=	r69
-102	&&	r69
-102	)	r69
-102	+	s58
-102	-	s59
-102	<	r69
-102	<=	r69
-102	==	r69
-102	>	r69
-102	>=	r69
-102	||	r69
-103	!=	r71
-103	&&	r71
-103	)	r71
-103	+	s58
-103	-	s59
-103	<	r71
-103	<=	r71
-103	==	r71
-103	>	r71
-103	>=	r71
-103	||	r71
-104	!	s28
-104	(	s29
-104	+	s30
-104	-	s31
-104	Ident	s32
-104	IntConst	s33
-104	floatConst	s36
-105	!=	r50
-105	%	r50
-105	&&	r50
-105	)	r50
-105	*	r50
-105	+	r50
-105	,	r50
-105	-	r50
-105	/	r50
-105	;	r50
-105	<	r50
-105	<=	r50
-105	==	r50
-105	>	r50
-105	>=	r50
-105	||	r50
-106	!	r34
-106	(	r34
-106	+	r34
-106	-	r34
-106	;	r34
-106	Ident	r34
-106	IntConst	r34
-106	const	r34
-106	else	r34
-106	float	r34
-106	floatConst	r34
-106	if	r34
-106	int	r34
-106	return	r34
-106	{	r34
-106	}	r34
-107	Ident	s64
-108	!	r36
-108	(	r36
-108	+	r36
-108	-	r36
-108	;	r36
-108	Ident	r36
-108	IntConst	r36
-108	const	r36
-108	else	r36
-108	float	r36
-108	floatConst	r36
-108	if	r36
-108	int	r36
-108	return	r36
-108	{	r36
-108	}	r36
-109	!	r30
-109	(	r30
-109	+	r30
-109	-	r30
-109	;	r30
-109	Ident	r30
-109	IntConst	r30
-109	const	r30
-109	float	r30
-109	floatConst	r30
-109	if	r30
-109	int	r30
-109	return	r30
-109	{	r30
-109	}	r30
-110	!	r31
-110	(	r31
-110	+	r31
-110	-	r31
-110	;	r31
-110	Ident	r31
-110	IntConst	r31
-110	const	r31
-110	float	r31
-110	floatConst	r31
-110	if	r31
-110	int	r31
-110	return	r31
-110	{	r31
-110	}	r31
-111	;	s118
-112	(	s119
-113	!=	r45
-113	%	r45
-113	&&	r45
-113	)	r45
-113	*	r45
-113	+	r45
-113	,	r45
-113	-	r45
-113	/	r45
-113	;	r45
-113	<	r45
-113	<=	r45
-113	=	s120
-113	==	r45
-113	>	r45
-113	>=	r45
-113	||	r45
+83	if	s92
+83	int	s11
+83	return	s94
+83	{	s70
+83	}	s96
+84	!	s28
+84	(	s29
+84	+	s30
+84	-	s31
+84	Ident	s32
+84	IntConst	s33
+84	floatConst	s36
+85	!=	r50
+85	%	r50
+85	&&	r50
+85	)	r50
+85	*	r50
+85	+	r50
+85	,	r50
+85	-	r50
+85	/	r50
+85	;	r50
+85	<	r50
+85	<=	r50
+85	==	r50
+85	>	r50
+85	>=	r50
+85	||	r50
+86	!	r34
+86	(	r34
+86	+	r34
+86	-	r34
+86	;	r34
+86	Ident	r34
+86	IntConst	r34
+86	const	r34
+86	else	r34
+86	float	r34
+86	floatConst	r34
+86	if	r34
+86	int	r34
+86	return	r34
+86	{	r34
+86	}	r34
+87	Ident	s60
+88	!	r36
+88	(	r36
+88	+	r36
+88	-	r36
+88	;	r36
+88	Ident	r36
+88	IntConst	r36
+88	const	r36
+88	else	r36
+88	float	r36
+88	floatConst	r36
+88	if	r36
+88	int	r36
+88	return	r36
+88	{	r36
+88	}	r36
+89	!	r30
+89	(	r30
+89	+	r30
+89	-	r30
+89	;	r30
+89	Ident	r30
+89	IntConst	r30
+89	const	r30
+89	float	r30
+89	floatConst	r30
+89	if	r30
+89	int	r30
+89	return	r30
+89	{	r30
+89	}	r30
+90	!	r31
+90	(	r31
+90	+	r31
+90	-	r31
+90	;	r31
+90	Ident	r31
+90	IntConst	r31
+90	const	r31
+90	float	r31
+90	floatConst	r31
+90	if	r31
+90	int	r31
+90	return	r31
+90	{	r31
+90	}	r31
+91	;	s98
+92	(	s99
+93	!=	r45
+93	%	r45
+93	&&	r45
+93	)	r45
+93	*	r45
+93	+	r45
+93	,	r45
+93	-	r45
+93	/	r45
+93	;	r45
+93	<	r45
+93	<=	r45
+93	=	s100
+93	==	r45
+93	>	r45
+93	>=	r45
+93	||	r45
+94	!	s28
+94	(	s29
+94	+	s30
+94	-	s31
+94	;	s101
+94	Ident	s32
+94	IntConst	s33
+94	floatConst	s36
+95	!	r32
+95	(	r32
+95	+	r32
+95	-	r32
+95	;	r32
+95	Ident	r32
+95	IntConst	r32
+95	const	r32
+95	float	r32
+95	floatConst	r32
+95	if	r32
+95	int	r32
+95	return	r32
+95	{	r32
+95	}	r32
+96	!	r28
+96	(	r28
+96	+	r28
+96	-	r28
+96	;	r28
+96	EOF	r28
+96	Ident	r28
+96	IntConst	r28
+96	const	r28
+96	else	r28
+96	float	r28
+96	floatConst	r28
+96	if	r28
+96	int	r28
+96	return	r28
+96	void	r28
+96	{	r28
+96	}	r28
+97	)	r58
+97	,	r58
+98	!	r35
+98	(	r35
+98	+	r35
+98	-	r35
+98	;	r35
+98	Ident	r35
+98	IntConst	r35
+98	const	r35
+98	else	r35
+98	float	r35
+98	floatConst	r35
+98	if	r35
+98	int	r35
+98	return	r35
+98	{	r35
+98	}	r35
+99	!	s28
+99	(	s29
+99	+	s30
+99	-	s31
+99	Ident	s32
+99	IntConst	s33
+99	floatConst	s36
+100	!	s28
+100	(	s29
+100	+	s30
+100	-	s31
+100	Ident	s32
+100	IntConst	s33
+100	floatConst	s36
+101	!	r39
+101	(	r39
+101	+	r39
+101	-	r39
+101	;	r39
+101	Ident	r39
+101	IntConst	r39
+101	const	r39
+101	else	r39
+101	float	r39
+101	floatConst	r39
+101	if	r39
+101	int	r39
+101	return	r39
+101	{	r39
+101	}	r39
+102	;	s110
+103	!=	r67
+103	&&	r67
+103	)	r67
+103	+	s54
+103	-	s55
+103	<	r67
+103	<=	r67
+103	==	r67
+103	>	r67
+103	>=	r67
+103	||	r67
+104	)	s111
+105	!=	s112
+105	&&	r75
+105	)	r75
+105	==	s113
+105	||	r75
+106	&&	s114
+106	)	r77
+106	||	r77
+107	)	r42
+107	||	s115
+108	!=	r72
+108	&&	r72
+108	)	r72
+108	<	s116
+108	<=	s117
+108	==	r72
+108	>	s118
+108	>=	s119
+108	||	r72
+109	;	s120
+110	!	r40
+110	(	r40
+110	+	r40
+110	-	r40
+110	;	r40
+110	Ident	r40
+110	IntConst	r40
+110	const	r40
+110	else	r40
+110	float	r40
+110	floatConst	r40
+110	if	r40
+110	int	r40
+110	return	r40
+110	{	r40
+110	}	r40
+111	!	s28
+111	(	s29
+111	+	s30
+111	-	s31
+111	;	s86
+111	Ident	s32
+111	IntConst	s33
+111	floatConst	s36
+111	if	s92
+111	return	s94
+111	{	s70
+112	!	s28
+112	(	s29
+112	+	s30
+112	-	s31
+112	Ident	s32
+112	IntConst	s33
+112	floatConst	s36
+113	!	s28
+113	(	s29
+113	+	s30
+113	-	s31
+113	Ident	s32
+113	IntConst	s33
+113	floatConst	s36
 114	!	s28
 114	(	s29
 114	+	s30
 114	-	s31
-114	;	s121
 114	Ident	s32
 114	IntConst	s33
 114	floatConst	s36
-115	!	r32
-115	(	r32
-115	+	r32
-115	-	r32
-115	;	r32
-115	Ident	r32
-115	IntConst	r32
-115	const	r32
-115	float	r32
-115	floatConst	r32
-115	if	r32
-115	int	r32
-115	return	r32
-115	{	r32
-115	}	r32
-116	!	r28
-116	(	r28
-116	+	r28
-116	-	r28
-116	;	r28
-116	EOF	r28
-116	Ident	r28
-116	IntConst	r28
-116	const	r28
-116	else	r28
-116	float	r28
-116	floatConst	r28
-116	if	r28
-116	int	r28
-116	return	r28
-116	void	r28
-116	{	r28
-116	}	r28
-117	)	r58
-117	,	r58
-118	!	r35
-118	(	r35
-118	+	r35
-118	-	r35
-118	;	r35
-118	Ident	r35
-118	IntConst	r35
-118	const	r35
-118	else	r35
-118	float	r35
-118	floatConst	r35
-118	if	r35
-118	int	r35
-118	return	r35
-118	{	r35
-118	}	r35
+115	!	s28
+115	(	s29
+115	+	s30
+115	-	s31
+115	Ident	s32
+115	IntConst	s33
+115	floatConst	s36
+116	!	s28
+116	(	s29
+116	+	s30
+116	-	s31
+116	Ident	s32
+116	IntConst	s33
+116	floatConst	s36
+117	!	s28
+117	(	s29
+117	+	s30
+117	-	s31
+117	Ident	s32
+117	IntConst	s33
+117	floatConst	s36
+118	!	s28
+118	(	s29
+118	+	s30
+118	-	s31
+118	Ident	s32
+118	IntConst	s33
+118	floatConst	s36
 119	!	s28
 119	(	s29
 119	+	s30
@@ -1985,104 +1957,119 @@ state	symbol	action
 119	Ident	s32
 119	IntConst	s33
 119	floatConst	s36
-120	!	s28
-120	(	s29
-120	+	s30
-120	-	s31
-120	Ident	s32
-120	IntConst	s33
-120	floatConst	s36
-121	!	r39
-121	(	r39
-121	+	r39
-121	-	r39
-121	;	r39
-121	Ident	r39
-121	IntConst	r39
-121	const	r39
-121	else	r39
-121	float	r39
-121	floatConst	r39
-121	if	r39
-121	int	r39
-121	return	r39
-121	{	r39
-121	}	r39
-122	;	s126
-123	)	s127
-124	)	r42
-124	||	s79
-125	;	s128
-126	!	r40
-126	(	r40
-126	+	r40
-126	-	r40
-126	;	r40
-126	Ident	r40
-126	IntConst	r40
-126	const	r40
-126	else	r40
-126	float	r40
-126	floatConst	r40
-126	if	r40
-126	int	r40
-126	return	r40
-126	{	r40
-126	}	r40
-127	!	s28
-127	(	s29
-127	+	s30
-127	-	s31
-127	;	s106
-127	Ident	s32
-127	IntConst	s33
-127	floatConst	s36
-127	if	s112
-127	return	s114
-127	{	s74
-128	!	r33
-128	(	r33
-128	+	r33
-128	-	r33
-128	;	r33
-128	Ident	r33
-128	IntConst	r33
-128	const	r33
-128	else	r33
-128	float	r33
-128	floatConst	r33
-128	if	r33
-128	int	r33
-128	return	r33
-128	{	r33
-128	}	r33
-129	!	r37
-129	(	r37
-129	+	r37
-129	-	r37
-129	;	r37
-129	Ident	r37
-129	IntConst	r37
-129	const	r37
-129	else	s130
-129	float	r37
-129	floatConst	r37
-129	if	r37
-129	int	r37
-129	return	r37
-129	{	r37
-129	}	r37
+120	!	r33
+120	(	r33
+120	+	r33
+120	-	r33
+120	;	r33
+120	Ident	r33
+120	IntConst	r33
+120	const	r33
+120	else	r33
+120	float	r33
+120	floatConst	r33
+120	if	r33
+120	int	r33
+120	return	r33
+120	{	r33
+120	}	r33
+121	!	r37
+121	(	r37
+121	+	r37
+121	-	r37
+121	;	r37
+121	Ident	r37
+121	IntConst	r37
+121	const	r37
+121	else	s130
+121	float	r37
+121	floatConst	r37
+121	if	r37
+121	int	r37
+121	return	r37
+121	{	r37
+121	}	r37
+122	!=	r74
+122	&&	r74
+122	)	r74
+122	<	s116
+122	<=	s117
+122	==	r74
+122	>	s118
+122	>=	s119
+122	||	r74
+123	!=	r73
+123	&&	r73
+123	)	r73
+123	<	s116
+123	<=	s117
+123	==	r73
+123	>	s118
+123	>=	s119
+123	||	r73
+124	!=	s112
+124	&&	r76
+124	)	r76
+124	==	s113
+124	||	r76
+125	&&	s114
+125	)	r78
+125	||	r78
+126	!=	r68
+126	&&	r68
+126	)	r68
+126	+	s54
+126	-	s55
+126	<	r68
+126	<=	r68
+126	==	r68
+126	>	r68
+126	>=	r68
+126	||	r68
+127	!=	r70
+127	&&	r70
+127	)	r70
+127	+	s54
+127	-	s55
+127	<	r70
+127	<=	r70
+127	==	r70
+127	>	r70
+127	>=	r70
+127	||	r70
+128	!=	r69
+128	&&	r69
+128	)	r69
+128	+	s54
+128	-	s55
+128	<	r69
+128	<=	r69
+128	==	r69
+128	>	r69
+128	>=	r69
+128	||	r69
+129	!=	r71
+129	&&	r71
+129	)	r71
+129	+	s54
+129	-	s55
+129	<	r71
+129	<=	r71
+129	==	r71
+129	>	r71
+129	>=	r71
+129	||	r71
 130	!	s28
 130	(	s29
 130	+	s30
 130	-	s31
-130	;	s106
+130	;	s86
 130	Ident	s32
 130	IntConst	s33
 130	floatConst	s36
-130	if	s112
-130	return	s114
-130	{	s74
+130	if	s92
+130	return	s94
+130	{	s70
 131	!	r38
 131	(	r38
 131	+	r38
@@ -2132,26 +2119,23 @@ state	symbol	target
 23	funcFParam	25
 23	funcFParams	26
 23	optFParams	48
-29	addExp	52
-29	eqExp	53
-29	lAndExp	54
-29	lOrExp	55
+29	addExp	34
+29	exp	52
 29	lVal	38
 29	mulExp	39
 29	number	40
 29	primaryExp	41
-29	relExp	56
 29	unaryExp	42
 29	unaryOp	43
 43	lVal	38
 43	number	40
 43	primaryExp	41
-43	unaryExp	63
+43	unaryExp	59
 43	unaryOp	43
-44	varDef	65
-46	addExp	66
-46	constExp	67
-46	constInitVal	68
+44	varDef	61
+46	addExp	62
+46	constExp	63
+46	constInitVal	64
 46	lVal	38
 46	mulExp	39
 46	number	40
@@ -2159,179 +2143,179 @@ state	symbol	target
 46	unaryExp	42
 46	unaryOp	43
 50	bType	24
-50	funcFParam	72
-51	block	73
-57	addExp	34
-57	exp	84
-57	funcRParam	85
-57	funcRParams	86
+50	funcFParam	68
+51	block	69
+53	addExp	34
+53	exp	72
+53	funcRParam	73
+53	funcRParams	74
+53	lVal	38
+53	mulExp	39
+53	number	40
+53	optRParams	75
+53	primaryExp	41
+53	unaryExp	42
+53	unaryOp	43
+54	lVal	38
+54	mulExp	76
+54	number	40
+54	primaryExp	41
+54	unaryExp	42
+54	unaryOp	43
+55	lVal	38
+55	mulExp	77
+55	number	40
+55	primaryExp	41
+55	unaryExp	42
+55	unaryOp	43
+56	lVal	38
+56	number	40
+56	primaryExp	41
+56	unaryExp	78
+56	unaryOp	43
 57	lVal	38
-57	mulExp	39
 57	number	40
-57	optRParams	87
 57	primaryExp	41
-57	unaryExp	42
+57	unaryExp	79
 57	unaryOp	43
 58	lVal	38
-58	mulExp	88
 58	number	40
 58	primaryExp	41
-58	unaryExp	42
+58	unaryExp	80
 58	unaryOp	43
-59	lVal	38
-59	mulExp	89
-59	number	40
-59	primaryExp	41
-59	unaryExp	42
-59	unaryOp	43
-60	lVal	38
-60	number	40
-60	primaryExp	41
-60	unaryExp	90
-60	unaryOp	43
-61	lVal	38
-61	number	40
-61	primaryExp	41
-61	unaryExp	91
-61	unaryOp	43
-62	lVal	38
-62	number	40
-62	primaryExp	41
-62	unaryExp	92
-62	unaryOp	43
-69	constDef	93
-71	block	94
-74	blockItems	95
-75	addExp	52
-75	lVal	38
-75	mulExp	39
-75	number	40
-75	primaryExp	41
-75	relExp	96
-75	unaryExp	42
-75	unaryOp	43
-76	addExp	52
-76	lVal	38
-76	mulExp	39
-76	number	40
-76	primaryExp	41
-76	relExp	97
-76	unaryExp	42
-76	unaryOp	43
-77	addExp	52
-77	eqExp	98
-77	lVal	38
-77	mulExp	39
-77	number	40
-77	primaryExp	41
-77	relExp	56
-77	unaryExp	42
-77	unaryOp	43
-79	addExp	52
-79	eqExp	53
-79	lAndExp	99
-79	lVal	38
-79	mulExp	39
-79	number	40
-79	primaryExp	41
-79	relExp	56
-79	unaryExp	42
-79	unaryOp	43
-80	addExp	100
-80	lVal	38
-80	mulExp	39
-80	number	40
-80	primaryExp	41
-80	unaryExp	42
-80	unaryOp	43
-81	addExp	101
-81	lVal	38
-81	mulExp	39
-81	number	40
-81	primaryExp	41
-81	unaryExp	42
-81	unaryOp	43
-82	addExp	102
-82	lVal	38
-82	mulExp	39
-82	number	40
-82	primaryExp	41
-82	unaryExp	42
-82	unaryOp	43
-83	addExp	103
-83	lVal	38
+65	constDef	81
+67	block	82
+70	blockItems	83
+83	addExp	34
+83	bType	87
+83	block	88
+83	blockItem	89
+83	constDecl	7
+83	decl	90
+83	exp	91
+83	lVal	93
 83	mulExp	39
 83	number	40
 83	primaryExp	41
+83	stmt	95
 83	unaryExp	42
 83	unaryOp	43
-95	addExp	34
-95	bType	107
-95	block	108
-95	blockItem	109
-95	constDecl	7
-95	decl	110
-95	exp	111
-95	lVal	113
-95	mulExp	39
-95	number	40
-95	primaryExp	41
-95	stmt	115
-95	unaryExp	42
-95	unaryOp	43
-95	varDecl	12
-104	addExp	34
-104	exp	84
-104	funcRParam	117
-104	lVal	38
-104	mulExp	39
-104	number	40
-104	primaryExp	41
-104	unaryExp	42
-104	unaryOp	43
-107	varDef	15
-114	addExp	34
-114	exp	122
+83	varDecl	12
+84	addExp	34
+84	exp	72
+84	funcRParam	97
+84	lVal	38
+84	mulExp	39
+84	number	40
+84	primaryExp	41
+84	unaryExp	42
+84	unaryOp	43
+87	varDef	15
+94	addExp	34
+94	exp	102
+94	lVal	38
+94	mulExp	39
+94	number	40
+94	primaryExp	41
+94	unaryExp	42
+94	unaryOp	43
+99	addExp	103
+99	cond	104
+99	eqExp	105
+99	lAndExp	106
+99	lOrExp	107
+99	lVal	38
+99	mulExp	39
+99	number	40
+99	primaryExp	41
+99	relExp	108
+99	unaryExp	42
+99	unaryOp	43
+100	addExp	34
+100	exp	109
+100	lVal	38
+100	mulExp	39
+100	number	40
+100	primaryExp	41
+100	unaryExp	42
+100	unaryOp	43
+111	addExp	34
+111	block	88
+111	exp	91
+111	lVal	93
+111	mulExp	39
+111	number	40
+111	primaryExp	41
+111	stmt	121
+111	unaryExp	42
+111	unaryOp	43
+112	addExp	103
+112	lVal	38
+112	mulExp	39
+112	number	40
+112	primaryExp	41
+112	relExp	122
+112	unaryExp	42
+112	unaryOp	43
+113	addExp	103
+113	lVal	38
+113	mulExp	39
+113	number	40
+113	primaryExp	41
+113	relExp	123
+113	unaryExp	42
+113	unaryOp	43
+114	addExp	103
+114	eqExp	124
 114	lVal	38
 114	mulExp	39
 114	number	40
 114	primaryExp	41
+114	relExp	108
 114	unaryExp	42
 114	unaryOp	43
-119	addExp	52
-119	cond	123
-119	eqExp	53
-119	lAndExp	54
-119	lOrExp	124
+115	addExp	103
+115	eqExp	105
+115	lAndExp	125
+115	lVal	38
+115	mulExp	39
+115	number	40
+115	primaryExp	41
+115	relExp	108
+115	unaryExp	42
+115	unaryOp	43
+116	addExp	126
+116	lVal	38
+116	mulExp	39
+116	number	40
+116	primaryExp	41
+116	unaryExp	42
+116	unaryOp	43
+117	addExp	127
+117	lVal	38
+117	mulExp	39
+117	number	40
+117	primaryExp	41
+117	unaryExp	42
+117	unaryOp	43
+118	addExp	128
+118	lVal	38
+118	mulExp	39
+118	number	40
+118	primaryExp	41
+118	unaryExp	42
+118	unaryOp	43
+119	addExp	129
 119	lVal	38
 119	mulExp	39
 119	number	40
 119	primaryExp	41
-119	relExp	56
 119	unaryExp	42
 119	unaryOp	43
-120	addExp	34
-120	exp	125
-120	lVal	38
-120	mulExp	39
-120	number	40
-120	primaryExp	41
-120	unaryExp	42
-120	unaryOp	43
-127	addExp	34
-127	block	108
-127	exp	111
-127	lVal	113
-127	mulExp	39
-127	number	40
-127	primaryExp	41
-127	stmt	129
-127	unaryExp	42
-127	unaryOp	43
 130	addExp	34
-130	block	108
-130	exp	111
-130	lVal	113
+130	block	88
+130	exp	91
+130	lVal	93
 130	mulExp	39
 130	number	40
 130	primaryExp	41
@@ -2340,4 +2324,4 @@ state	symbol	target
 130	unaryOp	43
 
 [Resolved conflicts]
-I129 on else: shift
+I121 on else: shift

@@ -9,7 +9,6 @@ using Node = std::unique_ptr<ASTNode>;
 struct StackEntry {
     int state;
     Node node;
-    const ASTNode* conditionOp = nullptr;
 };
 
 bool isList(const std::string& type) {
@@ -20,20 +19,6 @@ bool isList(const std::string& type) {
 bool flatten(const std::string& type) {
     return (isList(type) && type != "funcFParams" && type != "funcRParams") ||
            type == "optFParams" || type == "optRParams";
-}
-
-Node groupExpression(Node expr, bool isCondition) {
-    if (isCondition) {
-        auto cond = ASTNode::makeNode("cond");
-        cond->addChild(std::move(expr));
-        return cond;
-    }
-    // No comparison or logical operators: lOrExp -> lAndExp -> eqExp -> relExp -> addExp.
-    auto* addExp = &expr;
-    while ((*addExp)->type != "addExp") addExp = &(*addExp)->children.front();
-    auto exp = ASTNode::makeNode("exp");
-    exp->addChild(std::move(*addExp));
-    return exp;
 }
 
 Node reduceNode(const parser::Production& prod, std::vector<StackEntry>& stack,
@@ -62,8 +47,6 @@ Node reduceNode(const parser::Production& prod, std::vector<StackEntry>& stack,
                 type->addChild(std::move(child));
                 child = std::move(type);
             }
-        } else if (lhs == "primaryExp" && child->type == "lOrExp") {
-            child = groupExpression(std::move(child), stack[i].conditionOp != nullptr);
         }
         node->addChild(std::move(child));
     }
@@ -146,20 +129,6 @@ ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* reduct
 
         const auto& prod = table.productions[action.target];
         auto first = stack.size() - prod.rhs.size();
-        const ASTNode* conditionOp = nullptr;
-        for (std::size_t i = first; i < stack.size() && !conditionOp; ++i) {
-            conditionOp = stack[i].conditionOp;
-        }
-        if (!conditionOp && prod.rhs.size() == 3 &&
-            (prod.lhs == "relExp" || prod.lhs == "eqExp" ||
-             prod.lhs == "lAndExp" || prod.lhs == "lOrExp")) {
-            conditionOp = stack[first + 1].node.get();
-        }
-        if (conditionOp && (prod.lhs == "exp" || prod.lhs == "constExp")) {
-            error(location(conditionOp->line, conditionOp->col) + "unexpected '" +
-                  conditionOp->text + "'; expected an arithmetic expression");
-            return result;
-        }
         if (prod.lhs == "funcDef") {
             const auto& type = stack[first].node;
             if (type->getText() == "float") {
@@ -172,7 +141,7 @@ ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* reduct
         auto node = reduceNode(prod, stack, first, tok);
         stack.resize(first);
         int next = table.goTo[stack.back().state].at(prod.lhs);
-        stack.push_back({next, std::move(node), conditionOp});
+        stack.push_back({next, std::move(node)});
         trace(prod.lhs, tok.symbol, "reduction");
     }
 }
