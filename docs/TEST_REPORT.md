@@ -54,7 +54,7 @@ return	<KW,3>
 ;	<SE,24>
 }	<SE,23>
 ```
-> **[转 Word 提交时请在此插入运行终端截图]**
+![example.sy 词法输出](./screenshots/01_lex_example.png)
 
 ### 2.2 用例 2：`tests/custom/unary_not.sy`（含单目 `!`、双目 `!=`/`&&`、浮点数与符号表）
 
@@ -111,13 +111,15 @@ ID	Name	FirstLine	FirstCol	Count
 2	b	3	9	2
 3	pi	4	11	1
 ```
-> **[转 Word 提交时请在此插入运行终端截图]**
+![unary_not.sy 词法输出与符号表](./screenshots/02_lex_unary_symbols.png)
 
 ### 2.3 用例 3：官方 `test1.sy` / `test2.sy` / `test3.sy` 逐字节比对（`-DCMM_USE_LAB3_CODES=1`）
 
 - `tests/lexer_lab3/test1.sy`：50 行输出与 `test1.ref` **100% 一致**。
 - `tests/lexer_lab3/test2.sy`：129 行输出与 `test2.ref` **100% 一致**（正确报出 `^`、`&`、`:`、`?` 的 `<ERROR,行,列>` 并恢复扫描）。
 - `tests/lexer_lab3/test3.sy`：149 行输出与 `test3.ref` **100% 一致**（正确识别 `VoID`/`MaIn`/`CoNsT`/`InT`/`FLOAT` 大小写混写关键字，并报出 6 处非法字符错误）。
+
+![test3.sy 大小写混写与词法错误恢复](./screenshots/03_lex_test3_error.png)
 
 ---
 
@@ -166,13 +168,14 @@ ID	Name	FirstLine	FirstCol	Count
 59	Program#EOF	reduction
 60	Program#EOF	accept
 ```
-> **[转 Word 提交时请在此插入运行终端截图]**
+![example.sy SLR 归约序列](./screenshots/04_parse_example.png)
 
 ### 3.2 用例 2：`tests/parser_lab4/test1.sy`（含 `if-else` 与四则运算）
 
 - **运行命令**：`./build/cmmc.exe --parse tests/parser_lab4/test1.sy`
 - **结果**：共 **175 步**完成移进与归约，末尾输出 `175\tProgram#EOF\taccept`，退出码 `0`。
-> **[转 Word 提交时请在此插入运行终端截图]**
+
+![test1.sy SLR 归约与 test2.sy 语法报错](./screenshots/05_parse_test1_and_error.png)
 
 ### 3.3 语法错误检测测试
 
@@ -302,7 +305,7 @@ if.else.43:
   ret i32 0
 }
 ```
-> **[转 Word 提交时请在此插入运行终端截图]**
+![all_features.sy 端到端 LLVM IR 与 verify_lexer.py 全 PASS](./screenshots/06_ir_all_features_and_verify.png)
 
 ### 4.2 官方 `tests/parser_lab4/test1.sy` 端到端 IR
 

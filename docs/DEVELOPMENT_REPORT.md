@@ -25,12 +25,12 @@ IRResult { success, LLVM IR (.ll), errors }
 
 ### 1.2 小组分工与模块归属
 
-| 成员 | GitHub 账号 | 负责模块与目录 | 核心交付物 |
-| :--- | :--- | :--- | :--- |
-| **成员 1** | `NEMU-CAN` | `include/`、`src/lexer/`、`src/main.cpp`、构建脚本、`tests/verify_lexer.py`、`tests/test_contracts.cpp` | 项目架构与共享接口契约、手写 NFA→DFA→最小化 DFA 词法分析器、符号表、自动化测试与跨模块联调修复（PR #4） |
-| **成员 2** | `Nonnnnnnne` | `src/parser/`（`grammar.cpp`、`slr.h`、`slr.cpp`、`parser.cpp`） | 附录 1 纯 BNF 展开（80 条）、FIRST/FOLLOW 计算、132 状态 LR(0) 项目集族、SLR(1) 分析表生成、归约输出与 AST 建树（PR #3） |
-| **成员 3** | `NoviaMiller` | `src/ir/ir_basic.cpp`、`src/ir/ir_visitor.h`、`tests/member3_ir_smoke.cpp` | 多层作用域符号表、SysY 运行时声明、变量/常量/函数与传参、赋值、`return`、单目与基础四则运算 Visitor（PR #1） |
-| **成员 4** | `hxyyy777` | `src/ir/ir_ctrl.cpp`、`src/ir/ir_basic.cpp`（浮点修复）、`tests/member4_ir_smoke.cpp`、`tests/verify_ir_ctrl.py` | `if`/`if-else` 基本块与剪枝、比较运算、`&&`/`\|\|` 短路求值、浮点四则与精确常量格式化及 `llvm-as` 校验（PR #2、PR #5） |
+| 成员 | 姓名 | GitHub 账号 | 负责模块与目录 | 核心交付物 |
+| :--- | :--- | :--- | :--- | :--- |
+| **成员 1** | **张兆丰** | `NEMU-CAN` | `include/`、`src/lexer/`、`src/main.cpp`、构建脚本、`tests/verify_lexer.py`、`tests/test_contracts.cpp` | 项目架构与共享接口契约、手写 NFA→DFA→最小化 DFA 词法分析器、符号表、自动化测试与跨模块联调修复（PR #4） |
+| **成员 2** | **徐靖祎** | `Nonnnnnnne` | `src/parser/`（`grammar.cpp`、`slr.h`、`slr.cpp`、`parser.cpp`） | 附录 1 纯 BNF 展开（80 条）、FIRST/FOLLOW 计算、132 状态 LR(0) 项目集族、SLR(1) 分析表生成、归约输出与 AST 建树（PR #3） |
+| **成员 3** | **殷懿芯** | `NoviaMiller` | `src/ir/ir_basic.cpp`、`src/ir/ir_visitor.h`、`tests/member3_ir_smoke.cpp` | 多层作用域符号表、SysY 运行时声明、变量/常量/函数与传参、赋值、`return`、单目与基础四则运算 Visitor（PR #1） |
+| **成员 4** | **于士博** | `hxyyy777` | `src/ir/ir_ctrl.cpp`、`src/ir/ir_basic.cpp`（浮点修复）、`tests/member4_ir_smoke.cpp`、`tests/verify_ir_ctrl.py` | `if`/`if-else` 基本块与剪枝、比较运算、`&&`/`\|\|` 短路求值、浮点四则与精确常量格式化及 `llvm-as` 校验（PR #2、PR #5） |
 
 ---
 
