@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstdint>
+#include <bitset>
 #include <ostream>
 
 namespace cmm {
@@ -9,7 +9,6 @@ namespace detail {
 constexpr int ALPHABET = 128;
 constexpr int MAX_NFA = 1024;
 constexpr int MAX_DFA = 2048;
-constexpr int SET_WORDS = (MAX_NFA + 63) / 64;
 
 struct LexRule {
     const char* pattern;
@@ -30,9 +29,7 @@ struct NFA {
     int start = 0;
 };
 
-struct StateSet {
-    std::uint64_t words[SET_WORDS]{};
-};
+using StateSet = std::bitset<MAX_NFA>;
 
 struct DFA {
     int transitions[MAX_DFA][ALPHABET]{};

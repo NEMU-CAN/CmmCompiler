@@ -2,8 +2,6 @@
 #include "TokenConfig.h"
 #include "automata.h"
 
-#include <algorithm>
-#include <cctype>
 #include <cstring>
 #include <unordered_map>
 
@@ -58,9 +56,6 @@ LexResult Lexer::tokenize(const std::string& rawSource) const {
     LexResult res;
     std::string source = normalizeNewlines(rawSource);
     const detail::DFA& minimal = impl_->minimal;
-    const auto& kwMap = TokenCodeTable::keywords();
-    const auto& opMap = TokenCodeTable::operators();
-    const auto& seMap = TokenCodeTable::delimiters();
 
     std::unordered_map<std::string, std::size_t> symIndex;
 
@@ -87,13 +82,8 @@ LexResult Lexer::tokenize(const std::string& rawSource) const {
         }
 
         if (label < 0) {
-            Token errTok;
-            errTok.lexeme = source.substr(pos, 1);
-            errTok.symbol = "ERROR";
-            errTok.category = TokenCategory::ERROR;
-            errTok.attr = std::to_string(line) + "," + std::to_string(col);
-            errTok.line = line;
-            errTok.col = col;
+            Token errTok{source.substr(pos, 1), "ERROR", TokenCategory::ERROR,
+                         std::to_string(line) + "," + std::to_string(col), line, col};
             res.rawTokens.push_back(errTok);
             res.errors.push_back("Line " + std::to_string(line) + ", Col " + std::to_string(col) +
                                  ": illegal character '" + errTok.lexeme + "'");
@@ -102,57 +92,32 @@ LexResult Lexer::tokenize(const std::string& rawSource) const {
             const detail::LexRule& rule = detail::RULES[label];
             if (std::strcmp(rule.kind, "WS") != 0) {
                 std::string lexeme = source.substr(pos, lastEnd - pos);
-                Token tok;
-                tok.lexeme = lexeme;
-                tok.line = line;
-                tok.col = col;
+                Token tok{lexeme, lexeme, TokenCategory::IDN, lexeme, line, col};
 
                 if (std::strcmp(rule.kind, "IDN") == 0) {
                     std::string lower = toLowerAscii(lexeme);
-                    auto it = kwMap.find(lower);
-                    if (it != kwMap.end()) {
+                    auto it = keywords.find(lower);
+                    if (it != keywords.end()) {
                         tok.category = TokenCategory::KW;
                         tok.attr = std::to_string(it->second);
                         // 附录 1 规则 11: funcDef -> funcType Ident '(' ...
                         // main 在词法上输出 <KW,5>，但在语法终结符层面归一化为 Ident
                         tok.symbol = (lower == "main") ? "Ident" : lower;
                     } else {
-                        tok.category = TokenCategory::IDN;
-                        tok.attr = lexeme;
                         tok.symbol = "Ident";
-
-                        auto sit = symIndex.find(lexeme);
-                        if (sit == symIndex.end()) {
-                            LexSymbolEntry entry;
-                            entry.id = static_cast<int>(res.symbols.size()) + 1;
-                            entry.name = lexeme;
-                            entry.firstLine = line;
-                            entry.firstCol = col;
-                            entry.count = 1;
-                            symIndex[lexeme] = res.symbols.size();
-                            res.symbols.push_back(std::move(entry));
-                        } else {
-                            res.symbols[sit->second].count += 1;
-                        }
+                        auto [pos, added] = symIndex.emplace(lexeme, res.symbols.size());
+                        if (added) res.symbols.push_back({static_cast<int>(pos->second) + 1, lexeme, line, col, 0});
+                        ++res.symbols[pos->second].count;
                     }
                 } else if (std::strcmp(rule.kind, "INT") == 0) {
                     tok.category = TokenCategory::INT;
-                    tok.attr = lexeme;
                     tok.symbol = "IntConst";
                 } else if (std::strcmp(rule.kind, "FLOAT") == 0) {
                     tok.category = TokenCategory::FLOAT;
-                    tok.attr = lexeme;
                     tok.symbol = "floatConst";
-                } else if (std::strcmp(rule.kind, "OP") == 0) {
-                    tok.category = TokenCategory::OP;
-                    auto it = opMap.find(lexeme);
-                    tok.attr = std::to_string(it != opMap.end() ? it->second : 0);
-                    tok.symbol = lexeme;
-                } else if (std::strcmp(rule.kind, "SE") == 0) {
-                    tok.category = TokenCategory::SE;
-                    auto it = seMap.find(lexeme);
-                    tok.attr = std::to_string(it != seMap.end() ? it->second : 0);
-                    tok.symbol = lexeme;
+                } else {
+                    tok.category = std::strcmp(rule.kind, "OP") == 0 ? TokenCategory::OP : TokenCategory::SE;
+                    tok.attr = std::to_string(symbolCode(lexeme));
                 }
 
                 res.rawTokens.push_back(tok);
@@ -171,14 +136,7 @@ LexResult Lexer::tokenize(const std::string& rawSource) const {
         pos = lastEnd;
     }
 
-    Token eofTok;
-    eofTok.lexeme = "";
-    eofTok.symbol = "EOF";
-    eofTok.category = TokenCategory::END;
-    eofTok.attr = "";
-    eofTok.line = line;
-    eofTok.col = col;
-    res.parserTokens.push_back(std::move(eofTok));
+    res.parserTokens.push_back({"", "EOF", TokenCategory::END, "", line, col});
 
     return res;
 }
