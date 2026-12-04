@@ -12,6 +12,6 @@ make
 cmp build/slr.txt docs/slr_table.txt
 ```
 
-`--parse` 打印“步骤号、栈顶#输入、动作”三列，以制表符分隔；`--rules` 只打印实际归约的产生式，编号对应 `slr.txt` 的 `[Productions]`。`sN` 表示移进到状态 N，`rN` 表示按产生式 N 归约，`acc` 表示接受。
+`--parse` 打印“步骤号、栈顶#输入、动作”三列，以制表符分隔；`--rules` 只打印实际归约，依次是附录 1 规则号、展开后的 BNF 编号、产生式。BNF 编号对应 `slr.txt` 的 `[Productions]`。`sN` 表示移进到状态 N，`rN` 表示按产生式 N 归约，`acc` 表示接受。
 
 附录 1 第 21 条是 `'(' exp ')'`，不是 `'(' cond ')'`。`if ((a + b) > c)` 合法，`if ((a > b))` 不合法。因此 Lab 4 的 `test2.sy` 在 **8:12** 首次遇到不能移进的 `>=`，不需等到第 14 行。Lab 4 的 `.ref` 来自另一份文法和 Bison，不是本项目归约轨迹的标准答案。

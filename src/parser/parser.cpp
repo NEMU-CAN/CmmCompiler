@@ -130,7 +130,7 @@ ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* traceO
         int next = table.goTo[stack.back().state].at(prod.lhs);
         stack.push_back({next, std::move(node)});
         trace(prod.lhs, input, "reduction");
-        if (rulesOut) *rulesOut << action.target << '\t' << prod << '\n';
+        if (rulesOut) *rulesOut << prod.appendix << '\t' << action.target << '\t' << prod << '\n';
     }
 }
 

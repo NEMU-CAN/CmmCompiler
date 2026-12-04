@@ -22,7 +22,7 @@ public:
     // 输入：Lexer::tokenize() 产出的 parserTokens（末尾含 EOF）
     // traceOut：按大作业规定格式输出 SLR 分析步骤：
     //   [序号]\t[栈顶符号]#[面临输入符号]\t[reduction|move|accept|error]
-    // rulesOut：按实际归约顺序输出分析表中的产生式编号与规则。
+    // rulesOut：按归约顺序输出附录规则号、分析表中的编号、产生式。
     ParseResult parse(const std::vector<Token>& tokens, std::ostream* traceOut = nullptr,
                       std::ostream* rulesOut = nullptr);
 

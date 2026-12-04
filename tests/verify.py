@@ -41,8 +41,10 @@ def check(tmp):
         assert number == str(step) and '#' in symbols and action in ('move', 'reduction', 'accept'), line
         if action == 'reduction':
             reductions.append(symbols.split('#')[0])
-    assert trace[-1].endswith('\tProgram#EOF\taccept') and set(rules) <= grammar
-    assert reductions == [rule.split('\t')[1].split(' ->')[0] for rule in rules]
+    assert trace[-1].endswith('\tProgram#EOF\taccept')
+    assert all(rule.split('\t', 1)[1] in grammar for rule in rules)
+    assert reductions == [rule.split('\t')[2].split(' ->')[0] for rule in rules]
+    assert any(rule.startswith('11\t') and '\tfuncDef ->' in rule for rule in rules)
     for name, position in [('test2', '8:12'), ('test3', '9:12')]:
         failed = run(EXE, '--parse', f'tests/parser_lab4/{name}.sy', status=1)
         assert failed.stdout.endswith('#>=\terror\n') and f"{position}: unexpected '>='" in failed.stderr

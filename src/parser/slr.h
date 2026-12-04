@@ -10,6 +10,7 @@
 namespace cmm::parser {
 
 struct Production {
+    int appendix;  // 附录 1 的规则号，0 表示增广式
     std::string lhs;
     std::vector<std::string> rhs;
 };
