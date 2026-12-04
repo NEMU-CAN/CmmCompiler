@@ -293,8 +293,14 @@ public:
    *@return 扩展指令指针
    *@note 调用指针类的创建函数
    */
-  ZextInst *create_zext(Value *val, Type *ty) {
-    return ZextInst::create_zext(val, ty, this->BB_);
+  CastInst *create_zext(Value *val, Type *ty) {
+    return CastInst::create(Instruction::zext, val, ty, BB_);
+  }
+  CastInst *create_cast(Instruction::OpID op, Value *val, Type *ty) {
+    return CastInst::create(op, val, ty, BB_);
+  }
+  BinaryInst *create_float(Instruction::OpID op, Value *lhs, Value *rhs) {
+    return BinaryInst::create_float(op, lhs, rhs, BB_);
   }
 };
 

@@ -6,6 +6,10 @@
  */
 #include "Constant.h"
 #include "Module.h"
+#include <cstdint>
+#include <cstring>
+#include <iomanip>
+#include <sstream>
 #include <iostream>
 #include <sstream>
 /*!
@@ -25,6 +29,21 @@ ConstantInt *ConstantInt::get(int val, Module *m) {
  */
 ConstantInt *ConstantInt::get(bool val, Module *m) {
   return new ConstantInt(Type::get_int1_type(m), val ? 1 : 0);
+}
+
+ConstantFloat *ConstantFloat::get(float value, Module *m) {
+  return new ConstantFloat(m->get_float_type(), value);
+}
+
+std::string ConstantFloat::print() {
+  // LLVM 的十六进制 float 字面量使用对应 double 的位表示。
+  double value = value_;
+  std::uint64_t bits;
+  static_assert(sizeof bits == sizeof value);
+  std::memcpy(&bits, &value, sizeof bits);
+  std::ostringstream out;
+  out << "0x" << std::hex << std::setw(16) << std::setfill('0') << bits;
+  return out.str();
 }
 /*!
  *@brief 打印常量类变量

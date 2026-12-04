@@ -85,6 +85,15 @@ public:
   std::string print() override;
 };
 
+class ConstantFloat : public Constant {
+  float value_;
+public:
+  ConstantFloat(Type *type, float value) : Constant(type), value_(value) {}
+  static ConstantFloat *get(float value, Module *m);
+  float get_value() const { return value_; }
+  std::string print() override;
+};
+
 /*!
  *@brief 常量数组
  *constant int array

@@ -38,8 +38,8 @@ public:
     phi,
     call,
     getelementptr,
-    zext, // zero extend
-          // float binary operators Logical operators
+    zext, sitofp, fptosi,
+    fadd, fsub, fmul, fdiv, fcmp
   };
   // create instruction, auto insert to bb
   // ty here is result type
@@ -98,6 +98,14 @@ public:
   OpID get_instr_type() { return op_id_; }
   std::string get_instr_op_name() {
     switch (op_id_) {
+    case mod: return "srem";
+    case fadd: return "fadd";
+    case fsub: return "fsub";
+    case fmul: return "fmul";
+    case fdiv: return "fdiv";
+    case fcmp: return "fcmp";
+    case sitofp: return "sitofp";
+    case fptosi: return "fptosi";
     case ret:
       return "ret";
       break;
@@ -213,6 +221,10 @@ public:
   static BinaryInst *create_mod(Value *v1, Value *v2, BasicBlock *bb,
                                 Module *m);
 
+  static BinaryInst *create_float(OpID op, Value *a, Value *b, BasicBlock *bb) {
+    return new BinaryInst(a->get_type(), op, a, b, bb);
+  }
+
   // 暂时忽略
   // static BinaryInst *create_s_bin(Value *v1, Value *v2, OpID op, BasicBlock
   // *bb, Module *m){
@@ -258,8 +270,8 @@ public:
 
 private:
   CmpInst(Type *ty, CmpOp op, Value *lhs, Value *rhs, BasicBlock *bb);
-  CmpInst(Type *ty, CmpOp op, BasicBlock *bb)
-      : Instruction(ty, Instruction::cmp, 2, bb), cmp_op_(op){};
+  CmpInst(Type *ty, OpID id, CmpOp op, BasicBlock *bb)
+      : Instruction(ty, id, 2, bb), cmp_op_(op){};
 
 public:
   static CmpInst *create_cmp(CmpOp op, Value *lhs, Value *rhs, BasicBlock *bb,
@@ -273,7 +285,7 @@ public:
 
   virtual CmpInst *deepcopy(BasicBlock *parent) override {
     // 复制基本信息
-    CmpInst *newInst = new CmpInst(type_, cmp_op_, parent);
+    CmpInst *newInst = new CmpInst(type_, op_id_, cmp_op_, parent);
     // 复制UseList
     newInst->use_list_.clear();
     for (auto u : use_list_) {
@@ -546,38 +558,21 @@ private:
   bool init;
 };
 
-// 位扩展指令
-class ZextInst : public Instruction {
+// zext、sitofp、fptosi 的操作数布局相同。
+class CastInst : public Instruction {
 private:
-  ZextInst(OpID op, Value *val, Type *ty, BasicBlock *bb);
-  ZextInst(Type *ty, BasicBlock *bb)
-      : Instruction(ty, Instruction::zext, 1, bb), dest_ty_(ty){};
+  CastInst(OpID op, Value *val, Type *ty, BasicBlock *bb);
 
 public:
-  static ZextInst *create_zext(Value *val, Type *ty, BasicBlock *bb);
-
-  Type *get_dest_type() const;
+  static CastInst *create(OpID op, Value *val, Type *ty, BasicBlock *bb) {
+    return new CastInst(op, val, ty, bb);
+  }
 
   virtual std::string print() override;
 
-  virtual ZextInst *deepcopy(BasicBlock *parent) override {
-    // 复制基本信息
-    ZextInst *newInst = new ZextInst(type_, parent);
-    // 复制UseList
-    newInst->use_list_.clear();
-    for (auto u : use_list_) {
-      newInst->use_list_.push_back(u);
-    }
-    // 复制Operands
-    newInst->operands_.clear();
-    for (auto o : operands_) {
-      newInst->operands_.push_back(o);
-    }
-    return newInst;
-  };
-
-private:
-  Type *dest_ty_;
+  CastInst *deepcopy(BasicBlock *parent) override {
+    return create(op_id_, get_operand(0), type_, parent);
+  }
 };
 
 class PhiInst : public Instruction {

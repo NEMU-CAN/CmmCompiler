@@ -163,7 +163,7 @@ std::string UnaryInst::print(){
 */
 CmpInst::CmpInst(Type *ty, CmpOp op, Value *lhs, Value *rhs, 
             BasicBlock *bb)
-    : Instruction(ty, Instruction::cmp, 2, bb), cmp_op_(op)
+    : Instruction(ty, lhs->get_type()->is_float_type() ? Instruction::fcmp : Instruction::cmp, 2, bb), cmp_op_(op)
 {
     set_operand(0, lhs);
     set_operand(1, rhs);
@@ -192,7 +192,7 @@ std::string CmpInst::print()
     instr_ir += " = ";
     instr_ir += this->get_module()->get_instr_op_name( this->get_instr_type() );
     instr_ir += " ";
-    instr_ir += print_cmp_type(this->cmp_op_);
+    instr_ir += print_cmp_type(this->cmp_op_, op_id_ == fcmp);
     instr_ir += " ";
     instr_ir += this->get_operand(0)->get_type()->print();
     instr_ir += " ";
@@ -540,23 +540,13 @@ std::string AllocaInst::print()
     return instr_ir;    
 }
 
-ZextInst::ZextInst(OpID op, Value *val, Type *ty, BasicBlock *bb)
-    : Instruction(ty, op, 1, bb), dest_ty_(ty)
+CastInst::CastInst(OpID op, Value *val, Type *ty, BasicBlock *bb)
+    : Instruction(ty, op, 1, bb)
 {
     set_operand(0, val);
 }
 
-ZextInst *ZextInst::create_zext(Value *val, Type *ty, BasicBlock *bb)
-{
-    return new ZextInst(Instruction::zext, val, ty, bb);
-}
-
-Type *ZextInst::get_dest_type() const
-{
-    return dest_ty_;
-}
-
-std::string ZextInst::print()
+std::string CastInst::print()
 {
     std::string instr_ir;
     instr_ir += "%";
@@ -568,7 +558,7 @@ std::string ZextInst::print()
     instr_ir += " ";
     instr_ir += print_as_op(this->get_operand(0), false);
     instr_ir += " to ";
-    instr_ir += this->get_dest_type()->print();
+    instr_ir += get_type()->print();
     return instr_ir; 
 }
 

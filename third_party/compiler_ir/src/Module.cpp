@@ -28,6 +28,13 @@ Module::Module(std::string name) : module_name_(std::move(name)) {
   instr_id2string_.insert({Instruction::mod, "srem"});
 
   instr_id2string_.insert({Instruction::cmp, "icmp"});
+  instr_id2string_.insert({Instruction::fcmp, "fcmp"});
+  instr_id2string_.insert({Instruction::fadd, "fadd"});
+  instr_id2string_.insert({Instruction::fsub, "fsub"});
+  instr_id2string_.insert({Instruction::fmul, "fmul"});
+  instr_id2string_.insert({Instruction::fdiv, "fdiv"});
+  instr_id2string_.insert({Instruction::sitofp, "sitofp"});
+  instr_id2string_.insert({Instruction::fptosi, "fptosi"});
 
   instr_id2string_.insert({Instruction::alloca, "alloca"});
   instr_id2string_.insert({Instruction::load, "load"});

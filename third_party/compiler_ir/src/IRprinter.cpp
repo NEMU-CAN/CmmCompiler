@@ -47,20 +47,20 @@ std::string print_as_op(Value *v, bool print_ty) {
  *---------
  *
  */
-std::string print_cmp_type(CmpInst::CmpOp op) {
+std::string print_cmp_type(CmpInst::CmpOp op, bool floating) {
   switch (op) {
   case CmpInst::GE:
-    return "sge";
+    return floating ? "oge" : "sge";
   case CmpInst::GT:
-    return "sgt";
+    return floating ? "ogt" : "sgt";
   case CmpInst::LE:
-    return "sle";
+    return floating ? "ole" : "sle";
   case CmpInst::LT:
-    return "slt";
+    return floating ? "olt" : "slt";
   case CmpInst::EQ:
-    return "eq";
+    return floating ? "oeq" : "eq";
   case CmpInst::NE:
-    return "ne";
+    return floating ? "une" : "ne";
   default:
     break;
   }
