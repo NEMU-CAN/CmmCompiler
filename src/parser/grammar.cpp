@@ -19,15 +19,16 @@ std::vector<Production> makeGrammar() {
         {"bType", {"float"}},
         {"constDef", {"Ident", "=", "constInitVal"}},
         {"constInitVal", {"constExp"}},
-        {"varDecl", {"bType", "varDef", "varDefList", ";"}},
+        // 展开声明和函数开头的类型，在 Ident 后区分变量与函数。
+        {"varDecl", {"int", "varDef", "varDefList", ";"}},
+        {"varDecl", {"float", "varDef", "varDefList", ";"}},
         {"varDefList", {}},
         {"varDefList", {"varDefList", ",", "varDef"}},
         {"varDef", {"Ident"}},
         {"varDef", {"Ident", "=", "initVal"}},
         {"initVal", {"exp"}},
 
-        // 共用 bType 避开 int 后的归约冲突；函数归约时检查返回类型。
-        {"funcDef", {"bType", "Ident", "(", "optFParams", ")", "block"}},
+        {"funcDef", {"int", "Ident", "(", "optFParams", ")", "block"}},
         {"funcDef", {"void", "Ident", "(", "optFParams", ")", "block"}},
         {"optFParams", {}},
         {"optFParams", {"funcFParams"}},

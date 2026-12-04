@@ -97,7 +97,7 @@ int main() {
     assert(!bad.success && !bad.root && bad.errors.front().find("2:13:") == 0);
     assert(!parser.parse(lex2.tokenize("int main(){if ((1 < 2)) return 1;}").parserTokens).success);
     auto badType = parser.parse(lex2.tokenize("float f() {}").parserTokens);
-    assert(!badType.success && badType.errors.front().find("'int' or 'void'") != std::string::npos);
+    assert(!badType.success && badType.errors.front().find("1:8: unexpected '('") == 0);
 
     // 4. IR result and unary '!'.
     cmm::IRGenerator irGen;

@@ -15,6 +15,7 @@ struct Production {
 };
 
 std::vector<Production> makeGrammar();
+std::ostream& operator<<(std::ostream& os, const Production& prod);
 
 enum class ActionKind { Shift, Reduce, Accept };
 

@@ -12,6 +12,7 @@ static void printUsage(const char* prog) {
               << "Modes:\n"
               << "  --lex                   Run lexer only and print token sequence\n"
               << "  --parse                 Run lexer + SLR parser and print reduction sequence\n"
+              << "  --rules                 Print the productions used, in reduction order\n"
               << "  --ast                   Run lexer + SLR parser and dump AST\n"
               << "  --ir                    Run full pipeline and emit LLVM IR (.ll) [default]\n"
               << "Options:\n"
@@ -34,6 +35,7 @@ int main(int argc, char* argv[]) {
         std::string arg = argv[i];
         if (arg == "--lex") mode = "lex";
         else if (arg == "--parse") mode = "parse";
+        else if (arg == "--rules") mode = "rules";
         else if (arg == "--ast") mode = "ast";
         else if (arg == "--ir") mode = "ir";
         else if (arg == "--symbols") showSymbols = true;
@@ -114,7 +116,8 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    cmm::ParseResult parseRes = parser.parse(lexRes.parserTokens, mode == "parse" ? out : nullptr);
+    cmm::ParseResult parseRes = parser.parse(lexRes.parserTokens, mode == "parse" ? out : nullptr,
+                                             mode == "rules" ? out : nullptr);
     if (!parseRes.success) {
         for (const auto& err : parseRes.errors) {
             std::cerr << "[Syntax Error] " << err << "\n";
@@ -122,13 +125,11 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
-    if (mode == "parse") {
+    if (mode == "parse" || mode == "rules") {
         return 0;
     }
     if (mode == "ast") {
-        if (parseRes.root) {
-            parseRes.root->dump(*out);
-        }
+        parseRes.root->dump(*out);
         return 0;
     }
 

@@ -39,14 +39,10 @@ Node reduceNode(const parser::Production& prod, std::vector<StackEntry>& stack,
             for (auto& item : child->children) node->addChild(std::move(item));
             continue;
         }
-        if (lhs == "funcDef" && i == first) {
-            if (child->type == "bType") {
-                child->type = "funcType";
-            } else {
-                auto type = ASTNode::makeNode("funcType");
-                type->addChild(std::move(child));
-                child = std::move(type);
-            }
+        if (i == first && (lhs == "varDecl" || lhs == "funcDef")) {
+            auto type = ASTNode::makeNode(lhs == "varDecl" ? "bType" : "funcType");
+            type->addChild(std::move(child));
+            child = std::move(type);
         }
         node->addChild(std::move(child));
     }
@@ -63,7 +59,7 @@ std::string location(int line, int col) {
 
 }  // namespace
 
-ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* reductionOut) {
+ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* traceOut, std::ostream* rulesOut) {
     using parser::ActionKind;
     const auto& table = parser::slrTable();
     ParseResult result;
@@ -71,8 +67,8 @@ ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* reduct
     stack.push_back({0, nullptr});
     std::size_t step = 0;
     auto trace = [&](const std::string& top, const std::string& input, const char* action) {
-        if (reductionOut) {
-            *reductionOut << ++step << '\t' << top << '#' << input << '\t' << action << '\n';
+        if (traceOut) {
+            *traceOut << ++step << '\t' << top << '#' << input << '\t' << action << '\n';
         }
     };
 
@@ -87,17 +83,17 @@ ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* reduct
     std::size_t cursor = 0;
     for (;;) {
         const auto& tok = tokens[cursor];
+        const auto& input = tok.symbol == "EOF" ? tok.symbol : tok.lexeme;
         const auto& row = table.action[stack.back().state];
         auto it = row.find(tok.symbol);
         auto error = [&](std::string message) {
             const auto& top = stack.back().node;
-            trace(top ? top->type : "Program", tok.symbol, "error");
+            trace(top ? top->type : "Program", input, "error");
             result.errors.push_back(std::move(message));
         };
 
         if (it == row.end()) {
-            std::string message = location(tok.line, tok.col) + "unexpected '" +
-                                  (tok.lexeme.empty() ? tok.symbol : tok.lexeme) + "'; expected ";
+            std::string message = location(tok.line, tok.col) + "unexpected '" + input + "'; expected ";
             const char* separator = "";
             for (const auto& entry : row) {
                 message += separator + ("'" + entry.first + "'");
@@ -129,20 +125,12 @@ ParseResult Parser::parse(const std::vector<Token>& tokens, std::ostream* reduct
 
         const auto& prod = table.productions[action.target];
         auto first = stack.size() - prod.rhs.size();
-        if (prod.lhs == "funcDef") {
-            const auto& type = stack[first].node;
-            if (type->getText() == "float") {
-                error(location(type->line, type->col) +
-                      "invalid function return type 'float'; expected 'int' or 'void'");
-                return result;
-            }
-        }
-
         auto node = reduceNode(prod, stack, first, tok);
         stack.resize(first);
         int next = table.goTo[stack.back().state].at(prod.lhs);
         stack.push_back({next, std::move(node)});
-        trace(prod.lhs, tok.symbol, "reduction");
+        trace(prod.lhs, input, "reduction");
+        if (rulesOut) *rulesOut << action.target << '\t' << prod << '\n';
     }
 }
 
