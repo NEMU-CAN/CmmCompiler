@@ -50,6 +50,8 @@ struct ASTNode {
 
     bool isTerminal() const { return terminal; }
 
+    const ASTNode& child(std::size_t index) const { return *children[index]; }
+
     // 兼容任务书伪代码中的 ctx->getText()
     std::string getText() const {
         if (terminal || !text.empty()) {

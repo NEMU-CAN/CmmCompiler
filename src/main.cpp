@@ -98,12 +98,11 @@ int main(int argc, char* argv[]) {
     }
 
     if (!lexRes.errors.empty()) {
+        const bool stop = strictLex || mode == "ir";
         for (const auto& err : lexRes.errors) {
-            std::cerr << "[Lexical Warning] " << err << "\n";
+            std::cerr << (stop ? "[Lexical Error] " : "[Lexical Warning] ") << err << "\n";
         }
-        if (strictLex) {
-            return 1;
-        }
+        if (stop) return 1;
     }
 
     cmm::Parser parser;
