@@ -1,0 +1,14 @@
+int choose(int x) {
+    if (x > 0)
+        if (x < 2) return 3;
+        else return 4;
+    { int x = 5; if (x == 5) return x; }
+    return 0;
+}
+
+int main() {
+    int x = 3;
+    if (x < 4 < 2 && 1 == 1 == 1 && x >= 3 && x <= 3)
+        return choose(+x) + choose(1) + choose(0);
+    return 0;
+}

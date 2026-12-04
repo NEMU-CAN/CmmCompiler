@@ -19,13 +19,12 @@ struct ParseResult {
 // 成员 2 负责实现（src/parser/）
 class Parser {
 public:
-    Parser() = default;
-    ~Parser() = default;
-
     // 输入：Lexer::tokenize() 产出的 parserTokens（末尾含 EOF）
-    // reductionOut：若非空，按大作业规定格式输出 SLR 分析步骤：
+    // traceOut：按大作业规定格式输出 SLR 分析步骤：
     //   [序号]\t[栈顶符号]#[面临输入符号]\t[reduction|move|accept|error]
-    ParseResult parse(const std::vector<Token>& tokens, std::ostream* reductionOut = nullptr);
+    // rulesOut：按归约顺序输出附录规则号、分析表中的编号、产生式。
+    ParseResult parse(const std::vector<Token>& tokens, std::ostream* traceOut = nullptr,
+                      std::ostream* rulesOut = nullptr);
 
     // 导出 FIRST/FOLLOW 集合、LR(0) 项目集规范族与 SLR 分析表（用于开发报告第 2 部分）
     bool dumpSLRTable(std::ostream& os) const;

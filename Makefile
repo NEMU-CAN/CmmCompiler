@@ -1,23 +1,30 @@
-# POSIX Makefile (Linux / macOS / WSL / Git Bash)
-# Windows cmd / PowerShell 请直接运行 build.bat
+CXX := g++
+CXXFLAGS := -std=c++17 -O2 -Wall -Wextra
+INCLUDES := -Iinclude -Ithird_party/compiler_ir/include
+BUILD ?= build
 
-CXX      := g++
-CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -Iinclude
+SRC := $(wildcard src/*.cpp src/*/*.cpp third_party/compiler_ir/src/*.cpp)
+OBJ := $(SRC:%.cpp=$(BUILD)/%.o)
+FRONTEND := $(filter $(BUILD)/src/lexer/% $(BUILD)/src/parser/%,$(OBJ))
 
-TARGET   := build/cmmc
-SRCS     := $(shell find src -name '*.cpp')
+.PHONY: all test clean
+all: $(BUILD)/cmmc
 
-# 引入 third_party/compiler_ir 后可取消下方注释并按实际路径微调：
-# CXXFLAGS += -Ithird_party/compiler_ir/include
-# SRCS     += $(shell find third_party/compiler_ir/src -name '*.cpp')
+$(BUILD)/cmmc: $(OBJ)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
-.PHONY: all clean
+$(BUILD)/test_frontend: $(BUILD)/tests/test_frontend.o $(FRONTEND)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
-all: $(TARGET)
+test: $(BUILD)/cmmc $(BUILD)/test_frontend
+	$(BUILD)/test_frontend
+	python3 tests/verify.py $(BUILD)/cmmc
 
-$(TARGET): $(SRCS)
-	@mkdir -p build
-	$(CXX) $(CXXFLAGS) $(SRCS) -o $(TARGET)
+$(BUILD)/%.o: %.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(INCLUDES) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+-include $(OBJ:.o=.d) $(BUILD)/tests/test_frontend.d
 
 clean:
-	@rm -rf build
+	$(RM) -r $(BUILD)

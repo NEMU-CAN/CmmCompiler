@@ -2,9 +2,7 @@
 #include "TokenConfig.h"
 
 #include <cstdio>
-#include <cstdlib>
 #include <cstring>
-#include <iomanip>
 #include <stdexcept>
 #include <string>
 
@@ -172,27 +170,19 @@ Fragment parseUnion(RegexParser* parser) {
     return left;
 }
 
-inline int contains(const StateSet* set, int state) {
-    return static_cast<int>((set->words[state / 64] >> (state % 64)) & UINT64_C(1));
-}
-
-inline void insert(StateSet* set, int state) {
-    set->words[state / 64] |= UINT64_C(1) << (state % 64);
-}
-
-void epsilonClosure(const NFA* nfa, StateSet* set) {
+void epsilonClosure(const NFA* nfa, StateSet& set) {
     int stack[MAX_NFA];
     int top = 0;
     for (int i = 0; i < nfa->count; ++i) {
-        if (contains(set, i)) stack[top++] = i;
+        if (set[i]) stack[top++] = i;
     }
     while (top > 0) {
         const NFAState* state = &nfa->states[stack[--top]];
         if (!state->is_chars) {
             for (int i = 0; i < 2; ++i) {
                 int target = state->out[i];
-                if (target >= 0 && !contains(set, target)) {
-                    insert(set, target);
+                if (target >= 0 && !set[target]) {
+                    set.set(target);
                     stack[top++] = target;
                 }
             }
@@ -200,21 +190,20 @@ void epsilonClosure(const NFA* nfa, StateSet* set) {
     }
 }
 
-int acceptance(const NFA* nfa, const StateSet* set) {
+int acceptance(const NFA* nfa, const StateSet& set) {
     int result = -1;
     for (int i = 0; i < nfa->count; ++i) {
         int label = nfa->states[i].accept;
-        if (contains(set, i) && label >= 0 && (result < 0 || label < result)) {
+        if (set[i] && label >= 0 && (result < 0 || label < result)) {
             result = label;
         }
     }
     return result;
 }
 
-int internSubset(const NFA* nfa, DFA* dfa, const StateSet* set) {
-    static const StateSet empty{};
+int internSubset(const NFA* nfa, DFA* dfa, const StateSet& set) {
     for (int i = 0; i < dfa->count; ++i) {
-        if (std::memcmp(&dfa->subsets[i], set, sizeof(*set)) == 0) {
+        if (dfa->subsets[i] == set) {
             return i;
         }
     }
@@ -222,9 +211,9 @@ int internSubset(const NFA* nfa, DFA* dfa, const StateSet* set) {
         throw std::runtime_error("Automaton error: DFA capacity exceeded");
     }
     int idx = dfa->count++;
-    dfa->subsets[idx] = *set;
+    dfa->subsets[idx] = set;
     dfa->accept[idx] = acceptance(nfa, set);
-    if (std::memcmp(set, &empty, sizeof(*set)) == 0) {
+    if (set.none()) {
         dfa->dead = idx;
     }
     return idx;
@@ -278,16 +267,7 @@ void dumpDfaJson(std::ostream& out, const DFA* dfa) {
 }
 
 int lookupRuleCode(const LexRule& rule) {
-    if (std::strcmp(rule.kind, "OP") == 0) {
-        const auto& ops = TokenCodeTable::operators();
-        auto it = ops.find(rule.example);
-        return it != ops.end() ? it->second : 0;
-    }
-    if (std::strcmp(rule.kind, "SE") == 0) {
-        const auto& ses = TokenCodeTable::delimiters();
-        auto it = ses.find(rule.example);
-        return it != ses.end() ? it->second : 0;
-    }
+    if (std::strcmp(rule.kind, "OP") == 0 || std::strcmp(rule.kind, "SE") == 0) return symbolCode(rule.example);
     return 0;
 }
 
@@ -314,27 +294,24 @@ void buildNFA(NFA* nfa) {
 }
 
 void determinize(const NFA* nfa, DFA* dfa) {
-    std::memset(dfa->transitions, 0, sizeof(dfa->transitions));
-    std::memset(dfa->accept, 0, sizeof(dfa->accept));
     dfa->count = 0;
-    dfa->start = 0;
     dfa->dead = -1;
     StateSet start{};
-    insert(&start, nfa->start);
-    epsilonClosure(nfa, &start);
-    dfa->start = internSubset(nfa, dfa, &start);
+    start.set(nfa->start);
+    epsilonClosure(nfa, start);
+    dfa->start = internSubset(nfa, dfa, start);
 
     for (int i = 0; i < dfa->count; ++i) {
         for (int c = 0; c < ALPHABET; ++c) {
             StateSet moved{};
             for (int j = 0; j < nfa->count; ++j) {
                 const NFAState* state = &nfa->states[j];
-                if (contains(&dfa->subsets[i], j) && state->is_chars && state->chars[c]) {
-                    insert(&moved, state->out[0]);
+                if (dfa->subsets[i][j] && state->is_chars && state->chars[c]) {
+                    moved.set(state->out[0]);
                 }
             }
-            epsilonClosure(nfa, &moved);
-            dfa->transitions[i][c] = internSubset(nfa, dfa, &moved);
+            epsilonClosure(nfa, moved);
+            dfa->transitions[i][c] = internSubset(nfa, dfa, moved);
         }
     }
 }
@@ -343,11 +320,6 @@ void minimizeDFA(const DFA* dfa, DFA* minimal) {
     int partition[MAX_DFA];
     int next[MAX_DFA];
     int representative[MAX_DFA];
-    std::memset(minimal->transitions, 0, sizeof(minimal->transitions));
-    std::memset(minimal->accept, 0, sizeof(minimal->accept));
-    minimal->count = 0;
-    minimal->start = 0;
-    minimal->dead = -1;
 
     int count = 0;
     for (int i = 0; i < dfa->count; ++i) {

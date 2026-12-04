@@ -147,14 +147,17 @@ void SlrTable::buildTable() {
     }
 }
 
+std::ostream& operator<<(std::ostream& os, const Production& prod) {
+    os << prod.lhs << " ->";
+    if (prod.rhs.empty()) os << " epsilon";
+    for (const auto& symbol : prod.rhs) os << ' ' << symbol;
+    return os;
+}
+
 bool SlrTable::dump(std::ostream& os) const {
     os << "[Productions]\n";
     for (std::size_t i = 0; i < productions.size(); ++i) {
-        const auto& prod = productions[i];
-        os << i << '\t' << prod.lhs << " ->";
-        if (prod.rhs.empty()) os << " epsilon";
-        for (const auto& symbol : prod.rhs) os << ' ' << symbol;
-        os << '\n';
+        os << i << '\t' << productions[i] << '\n';
     }
 
     auto printSets = [&](const char* title, const auto& sets) {

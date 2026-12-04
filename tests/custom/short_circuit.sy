@@ -1,0 +1,15 @@
+int count;
+
+int next() {
+    count = count + 1;
+    return count;
+}
+
+int main() {
+    if (0 && next()) return 90;
+    if (1 || next()) ;
+    if (count != 0) return 91;
+    if (1 && next() || next()) ;
+    if (0 || next()) ;
+    return count;
+}

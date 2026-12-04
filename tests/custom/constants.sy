@@ -1,0 +1,10 @@
+const int n = 1 + 2, twice = n * 2;
+const float half = twice / 4.0;
+int g = half + 2;
+float f = -half;
+
+int main() {
+    const int k = twice - n;
+    if (f == -1.5 && half == 1.5) return g + k;
+    return 0;
+}
