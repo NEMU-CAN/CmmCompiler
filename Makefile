@@ -1,21 +1,30 @@
 CXX := g++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra
-CPPFLAGS += -Iinclude -Ithird_party/compiler_ir/include
+INCLUDES := -Iinclude -Ithird_party/compiler_ir/include
+BUILD ?= build
 
 SRC := $(wildcard src/*.cpp src/*/*.cpp third_party/compiler_ir/src/*.cpp)
-OBJ := $(SRC:%.cpp=build/%.o)
+OBJ := $(SRC:%.cpp=$(BUILD)/%.o)
+FRONTEND := $(filter $(BUILD)/src/lexer/% $(BUILD)/src/parser/%,$(OBJ))
 
-.PHONY: all clean
-all: build/cmmc
+.PHONY: all test clean
+all: $(BUILD)/cmmc
 
-build/cmmc: $(OBJ)
+$(BUILD)/cmmc: $(OBJ)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
-build/%.o: %.cpp
-	@mkdir -p $(@D)
-	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
+$(BUILD)/test_frontend: $(BUILD)/tests/test_frontend.o $(FRONTEND)
+	$(CXX) $(CXXFLAGS) $^ -o $@
 
--include $(OBJ:.o=.d)
+test: $(BUILD)/cmmc $(BUILD)/test_frontend
+	$(BUILD)/test_frontend
+	python3 tests/verify.py $(BUILD)/cmmc
+
+$(BUILD)/%.o: %.cpp
+	@mkdir -p $(@D)
+	$(CXX) $(CPPFLAGS) $(INCLUDES) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+-include $(OBJ:.o=.d) $(BUILD)/tests/test_frontend.d
 
 clean:
-	$(RM) -r build
+	$(RM) -r $(BUILD)

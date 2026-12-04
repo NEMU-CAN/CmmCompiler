@@ -1,0 +1,12 @@
+int mix(float x, int y) {
+    float sum = x + y;
+    return sum;
+}
+
+int main() {
+    int i = 3;
+    float f = 2.75;
+    i = f;
+    f = i + 1;
+    return mix(f, 2.9);
+}
